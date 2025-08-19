@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字分身 - 记忆银行</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', 'Arial', sans-serif;
+        }
+        
+        .gradient-primary {
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+        }
+        
+        .gradient-accent {
+            background: linear-gradient(135deg, #FF9500 0%, #FF3B30 100%);
+        }
+        
+        .shadow-card {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .shadow-card-hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        .shadow-floating {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+        
+        .transition-standard {
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .transition-bounce {
+            transition: all 400ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideUp {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes scaleIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes pulseGentle {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        .animate-scale-in {
+            animation: scaleIn 0.4s ease-out;
+        }
+        
+        .animate-pulse-gentle {
+            animation: pulseGentle 2s ease-in-out infinite;
+        }
+        
+        .stage-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stage-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stage-card:active {
+            transform: scale(0.98);
+        }
+        
+        /* 分身列表项样式 */
+        .avatar-item {
+            transition: all 0.3s ease;
+        }
+        
+        .avatar-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-color: #007AFF;
+        }
+        
+        .avatar-item:active {
+            transform: scale(0.98);
+        }
+        
+        /* 分身名称显示区域样式 */
+        .avatar-name-display {
+            background: linear-gradient(135deg, #EBF4FF 0%, #E6F3FF 100%);
+            border: 1px solid #BFDBFE;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .avatar-name-display p {
+            color: #1E40AF;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .avatar-name-display .font-semibold {
+            color: #1E3A8A;
+        }
+        
+        /* 添加分身弹窗样式 */
+        .add-avatar-modal .modal-content {
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .add-avatar-modal input[type="text"] {
+            font-size: 16px;
+            padding: 12px 16px;
+        }
+        
+        .add-avatar-modal input[type="text"]:focus {
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+        
+        /* 编辑分身弹窗样式 */
+        .edit-avatar-modal .modal-content {
+            max-width: 450px;
+            width: 90%;
+        }
+        
+        .edit-avatar-modal input[type="text"] {
+            font-size: 16px;
+            padding: 12px 16px;
+        }
+        
+        .edit-avatar-modal input[type="text"]:focus {
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+        
+        .edit-avatar-modal button {
+            transition: all 0.2s ease;
+        }
+        
+        .edit-avatar-modal button:hover {
+            transform: translateY(-1px);
+        }
+        
+        .btn-primary {
+            background: #007AFF;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #0056CC;
+            transform: scale(1.02);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .back-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: scale(1.1);
+        }
+        
+        .back-btn:active {
+            transform: scale(0.9);
+        }
+        
+        /* 弹窗样式 */
+        .modal-overlay {
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.9) translateY(-20px); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) translateY(0); 
+            }
+        }
+        
+        .modal-close {
+            transition: all 0.2s ease;
+        }
+        
+        .modal-close:hover {
+            background: #f3f4f6;
+            transform: scale(1.1);
+        }
+        
+        .modal-close:active {
+            transform: scale(0.9);
+        }
+        
+        /* 颜色选择器样式 */
+        .color-option {
+            transition: all 0.2s ease;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .color-option.selected {
+            border-color: #007AFF !important;
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+        
+        /* 能力标签悬停效果 */
+        .ability-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+        }
+        
+        .ability-tab:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen">
+    <!-- 数字分身介绍页面 -->
+    <div id="intro-page" class="page active">
+        <div class="max-w-md mx-auto bg-white min-h-screen">
+            <!-- 顶部导航 -->
+            <div class="flex items-center justify-between p-6">
+                <button onclick="goToHome()" class="back-btn w-10 h-10 rounded-full border-2 border-blue-200 bg-gray-50 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-blue-500 text-sm"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-gray-900">数字分身</h1>
+                <div class="w-10"></div>
+            </div>
+            
+            <!-- 介绍文字 -->
+            <div class="px-6 mb-8">
+                <p class="text-gray-600 text-base leading-relaxed">
+                    您的数字分身将随着记忆存储的增多而变得更加智能。存储记忆，解锁分身的全新能力！
+                </p>
+            </div>
+            
+            <!-- 能力阶段卡片 -->
+            <div class="px-6 space-y-4">
+                <!-- 阶段1: 社交属性 -->
+                <div class="stage-card bg-white rounded-xl p-4 shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">阶段1: 社交属性</h3>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-600 text-sm font-medium rounded-full">已解锁</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <p class="text-sm text-gray-600"><span class="font-medium">解锁条件:</span> 存储30条记忆</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">能力描述:</span> 分身能够进行基础的社交对话</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">智能度提升:</span> 20%</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full w-full"></div>
+                    </div>
+                </div>
+                
+                <!-- 阶段2: 情感分析 -->
+                <div class="stage-card bg-white rounded-xl p-4 shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">阶段2: 情感分析</h3>
+                        <span class="px-3 py-1 bg-orange-100 text-orange-600 text-sm font-medium rounded-full">即将解锁</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <p class="text-sm text-gray-600"><span class="font-medium">解锁条件:</span> 再存储30条记忆</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">能力描述:</span> 分身能够识别和回应基本情感</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">智能度提升:</span> 40%</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
+                    </div>
+                </div>
+                
+                <!-- 阶段3: 知识整合 -->
+                <div class="stage-card bg-white rounded-xl p-4 shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">阶段3: 知识整合</h3>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-500 text-sm font-medium rounded-full">未解锁</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <p class="text-sm text-gray-600"><span class="font-medium">解锁条件:</span> 再存储40条记忆</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">能力描述:</span> 分身能够整合信息并提供有见解的回答</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">智能度提升:</span> 60%</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-gray-300 h-2 rounded-full w-0"></div>
+                    </div>
+                </div>
+                
+                <!-- 阶段4: 行为预测 -->
+                <div class="stage-card bg-white rounded-xl p-4 shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">阶段4: 行为预测</h3>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-500 text-sm font-medium rounded-full">未解锁</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <p class="text-sm text-gray-600"><span class="font-medium">解锁条件:</span> 再存储50条记忆</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">能力描述:</span> 分身能够根据习惯预测您的行为</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">智能度提升:</span> 80%</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-gray-300 h-2 rounded-full w-0"></div>
+                    </div>
+                </div>
+                
+                <!-- 阶段5: 自主决策 -->
+                <div class="stage-card bg-white rounded-xl p-4 shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">阶段5: 自主决策</h3>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-500 text-sm font-medium rounded-full">未解锁</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <p class="text-sm text-gray-600"><span class="font-medium">解锁条件:</span> 再存储50条记忆</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">能力描述:</span> 分身能够在特定领域做出自主决策</p>
+                        <p class="text-sm text-gray-600"><span class="font-medium">智能度提升:</span> 100%</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-gray-300 h-2 rounded-full w-0"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 创建按钮 -->
+            <div class="px-6 py-8">
+                <button onclick="showPage('avatar-list-page')" class="w-full btn-primary py-4 rounded-xl text-lg font-semibold shadow-floating">
+                    创建我的数字分身
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 创建数字分身流程页面 -->
+    <div id="create-page" class="page">
+        <div class="max-w-md mx-auto bg-white min-h-screen">
+            <!-- 顶部导航 -->
+            <div class="flex items-center justify-between p-6">
+                <button onclick="goBackToIntro()" class="back-btn w-10 h-10 rounded-full border-2 border-blue-200 bg-gray-50 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-blue-500 text-sm"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-gray-900">创建数字分身</h1>
+                <div class="w-10"></div>
+            </div>
+            
+            <!-- 分身名称显示 -->
+            <div class="px-6 mb-4">
+                <div class="avatar-name-display">
+                    <p class="text-blue-700 text-sm">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        正在创建分身：<span class="font-semibold" id="creating-avatar-name">我的分身</span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 进度指示器 -->
+            <div class="px-6 mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-semibold">1</span>
+                        </div>
+                        <span class="text-blue-500 font-medium">上传照片</span>
+                    </div>
+                    <div class="flex-1 h-0.5 bg-gray-200 mx-4"></div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                            <span class="text-gray-400 text-sm font-semibold">2</span>
+                        </div>
+                        <span class="text-gray-400 font-medium">克隆声音</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 上传照片区域 -->
+            <div class="px-6 mb-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">上传形象照片</h2>
+                <p class="text-gray-600 text-base mb-6">
+                    请上传一张清晰的正面照片，用于生成您的数字分身形象。
+                </p>
+                
+                <div class="upload-area w-48 h-48 mx-auto rounded-full flex flex-col items-center justify-center mb-6 cursor-pointer border-2 border-dashed border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all duration-300" onclick="triggerFileUpload()">
+                    <i class="fas fa-camera text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-gray-500 text-sm">点击上传照片</p>
+                </div>
+                
+                <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                
+                <div class="flex space-x-4">
+                    <button class="flex-1 bg-white text-blue-500 border-2 border-blue-500 py-3 rounded-lg font-medium hover:bg-blue-500 hover:text-white transition-all duration-300">
+                        <i class="fas fa-camera mr-2"></i>拍照
+                    </button>
+                    <button class="flex-1 bg-white text-blue-500 border-2 border-blue-500 py-3 rounded-lg font-medium hover:bg-blue-500 hover:text-white transition-all duration-300">
+                        <i class="fas fa-images mr-2"></i>从相册选择
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 下一步按钮 -->
+            <div class="px-6 py-8">
+                <button id="next-btn" onclick="goToVoicePage()" class="w-full bg-gray-300 text-gray-500 py-4 rounded-xl text-lg font-semibold cursor-not-allowed" disabled>
+                    下一步
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 克隆声音页面 -->
+    <div id="voice-page" class="page">
+        <div class="max-w-md mx-auto bg-white min-h-screen">
+            <!-- 顶部导航 -->
+            <div class="flex items-center justify-between p-6">
+                <button onclick="goBackToPhotoPage()" class="back-btn w-10 h-10 rounded-full border-2 border-blue-200 bg-gray-50 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-blue-500 text-sm"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-gray-900">克隆您的声音</h1>
+                <div class="w-10"></div>
+            </div>
+            
+            <!-- 分身名称显示 -->
+            <div class="px-6 mb-4">
+                <div class="avatar-name-display">
+                    <p class="text-blue-700 text-sm">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        正在创建分身：<span class="font-semibold" id="voice-avatar-name">我的分身</span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 进度指示器 -->
+            <div class="px-6 mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-check text-white text-sm"></i>
+                        </div>
+                        <span class="text-green-500 font-medium">上传照片</span>
+                    </div>
+                    <div class="flex-1 h-0.5 bg-gray-200 mx-4"></div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-semibold">2</span>
+                        </div>
+                        <span class="text-blue-500 font-medium">克隆声音</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 录音说明 -->
+            <div class="px-6 mb-8">
+                <p class="text-gray-600 text-base leading-relaxed mb-8">
+                    请录制一段语音，我们将根据这段语音克隆您的声音。
+                </p>
+                
+                <!-- 录音按钮 -->
+                <div class="flex justify-center mb-8">
+                    <button id="record-btn" onclick="toggleRecording()" class="w-32 h-32 gradient-accent rounded-full flex items-center justify-center shadow-floating hover:scale-105 active:scale-95 transition-all duration-300">
+                        <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center">
+                            <i id="record-icon" class="fas fa-microphone text-2xl text-red-500"></i>
+                        </div>
+                    </button>
+                </div>
+                
+                <!-- 录音控制按钮 -->
+                <div class="flex space-x-4 mb-8">
+                    <button id="play-btn" class="flex-1 bg-white text-blue-500 border-2 border-blue-500 py-3 rounded-lg font-medium hover:bg-blue-500 hover:text-white transition-all duration-300 disabled:bg-gray-200 disabled:text-gray-400 disabled:border-gray-200" disabled>
+                        <i class="fas fa-play mr-2"></i>播放
+                    </button>
+                    <button id="rerecord-btn" class="flex-1 bg-white text-blue-500 border-2 border-blue-500 py-3 rounded-lg font-medium hover:bg-blue-500 hover:text-white transition-all duration-300 disabled:bg-gray-200 disabled:text-gray-400 disabled:border-gray-200" disabled>
+                        <i class="fas fa-redo mr-2"></i>重新录制
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 完成按钮 -->
+            <div class="px-6 py-8">
+                <button id="complete-btn" onclick="finishAvatarCreation()" class="w-full bg-gray-300 text-gray-500 py-4 rounded-xl text-lg font-semibold cursor-not-allowed" disabled>
+                    完成
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 体验技能页面 -->
+    <div id="experience-page" class="page">
+        <div class="max-w-md mx-auto bg-white min-h-screen">
+            <!-- 顶部导航 -->
+            <div class="flex items-center justify-between p-6">
+                <button onclick="showPage('avatar-list-page')" class="back-btn w-10 h-10 rounded-full border-2 border-blue-200 bg-gray-50 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-blue-500 text-sm"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-gray-900">我的数字分身</h1>
+                <div class="w-10"></div>
+            </div>
+            
+            <!-- 分身头像 -->
+            <div class="flex justify-center mb-8">
+                <div class="w-24 h-24 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-3xl text-white"></i>
+                </div>
+            </div>
+            
+            <!-- 智能度卡片 -->
+            <div class="px-6 mb-6">
+                <div class="bg-white rounded-xl p-4 shadow-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">智能度</h3>
+                        <div class="relative w-20 h-20">
+                            <svg class="w-20 h-20 transform -rotate-90" viewBox="0 0 80 80">
+                                <circle cx="40" cy="40" r="36" stroke="#E5E5EA" stroke-width="6" fill="transparent"></circle>
+                                <circle cx="40" cy="40" r="36" stroke="#007AFF" stroke-width="6" fill="transparent" 
+                                        stroke-dasharray="226.2" stroke-dashoffset="67.86"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-xl font-bold text-gray-900">65%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 记忆进度卡片 -->
+            <div class="px-6 mb-8">
+                <div class="bg-white rounded-xl p-4 shadow-card">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">记忆进度</h3>
+                    <p class="text-gray-600 text-sm mb-4">再有20条记忆解锁新能力</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full" style="width: 50%"></div>
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-600">
+                        <span>20/40</span>
+                        <span>50%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 能力步骤指示器 -->
+            <div class="px-6 mb-8">
+                <div class="flex justify-between items-center">
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-white font-semibold">1</span>
+                        </div>
+                        <span class="text-blue-500 text-sm font-medium">社交属性</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 border-2 border-blue-500 bg-white rounded-full flex items-center justify-center mb-2">
+                            <span class="text-blue-500 font-semibold">2</span>
+                        </div>
+                        <span class="text-blue-500 text-sm font-medium">情感分析</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-white font-semibold">3</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">知识整合</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-white font-semibold">4</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">行为预测</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-white font-semibold">5</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">自主决策</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 能力体验区域 -->
+            <div class="px-6 mb-8">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">体验数字分身能力</h3>
+                
+                <!-- 能力选择标签 -->
+                <div class="flex space-x-2 mb-4 overflow-x-auto pb-2">
+                    <button onclick="openAbilityModal('social')" class="ability-tab px-4 py-2 bg-blue-500 text-white rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-300 hover:scale-105">
+                        社交属性
+                    </button>
+                    <button onclick="openAbilityModal('emotional')" class="ability-tab px-4 py-2 bg-blue-500 text-white rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-300 hover:scale-105">
+                        情感分析
+                    </button>
+                    <button onclick="openAbilityModal('knowledge')" class="ability-tab px-4 py-2 bg-gray-200 text-gray-400 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-300 cursor-not-allowed opacity-60">
+                        知识整合
+                    </button>
+                    <button onclick="openAbilityModal('prediction')" class="ability-tab px-4 py-2 bg-gray-200 text-gray-400 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-300 cursor-not-allowed opacity-60">
+                        行为预测
+                    </button>
+                    <button onclick="openAbilityModal('decision')" class="ability-tab px-4 py-2 bg-gray-200 text-gray-400 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-300 cursor-not-allowed opacity-60">
+                        自主决策
+                    </button>
+                </div>
+                
+                <!-- 能力说明卡片 -->
+                <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 border border-blue-100">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-3">当前能力状态</h4>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        点击上方标签体验不同的数字分身能力。已解锁的能力可以正常使用，未解锁的能力需要继续存储记忆来解锁。
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 能力体验弹窗 -->
+            <div id="ability-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4 modal-overlay" onclick="closeAbilityModal()">
+                <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-hidden shadow-2xl modal-content" onclick="event.stopPropagation()">
+                    <!-- 弹窗头部 -->
+                    <div class="flex items-center justify-between p-6 border-b border-gray-100">
+                        <h3 id="modal-title" class="text-xl font-semibold text-gray-900">能力体验</h3>
+                        <button onclick="closeAbilityModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors modal-close">
+                            <i class="fas fa-times text-gray-500"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- 弹窗内容 -->
+                    <div class="p-6">
+                        <!-- 能力信息 -->
+                        <div id="ability-info" class="mb-6">
+                            <!-- 动态内容 -->
+                        </div>
+                        
+                        <!-- 对话窗口 -->
+                        <div class="bg-gray-50 rounded-xl p-4 h-64 overflow-y-auto mb-4">
+                            <div id="modal-chat-messages" class="space-y-3">
+                                <!-- 对话消息将在这里动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 输入区域 -->
+                        <div class="flex space-x-2">
+                            <input type="text" id="modal-message-input" placeholder="输入您想说的话..." 
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
+                                   onkeypress="if(event.keyCode == 13) sendModalMessage()">
+                            <button onclick="sendModalMessage()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors hover:scale-105 active:scale-95">
+                                发送
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 返回首页按钮 -->
+            <div class="px-6 py-8">
+                <button onclick="showPage('avatar-list-page')" class="w-full btn-primary py-4 rounded-xl text-lg font-semibold shadow-floating">
+                    返回分身列表
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 数字分身列表页面 -->
+    <div id="avatar-list-page" class="page">
+        <div class="max-w-md mx-auto bg-white min-h-screen">
+            <!-- 顶部导航 -->
+            <div class="flex items-center justify-between p-6">
+                <button onclick="goToHome()" class="back-btn w-10 h-10 rounded-full border-2 border-blue-200 bg-gray-50 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-blue-500 text-sm"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-gray-900">我的数字分身</h1>
+                <button onclick="showAddAvatarModal()" class="w-10 h-10 rounded-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center text-white shadow-floating hover:scale-105 active:scale-95 transition-all duration-300">
+                    <i class="fas fa-plus text-sm"></i>
+                </button>
+            </div>
+            
+            <!-- 分身列表 -->
+            <div class="px-6 mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900">分身列表</h2>
+                    <span class="text-sm text-gray-500" id="avatar-count">1个分身</span>
+                </div>
+                
+                <div id="avatar-list" class="space-y-3">
+                    <!-- 分身列表将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 空状态提示 -->
+            <div id="empty-state" class="px-6 text-center hidden">
+                <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-plus text-3xl text-gray-400"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">还没有数字分身</h3>
+                <p class="text-gray-600 text-sm mb-6">点击右上角的加号创建您的第一个数字分身</p>
+                <button onclick="showAddAvatarModal()" class="btn-primary px-6 py-3 rounded-lg text-base font-medium">
+                    创建第一个分身
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 编辑分身弹窗 -->
+    <div id="edit-avatar-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4 modal-overlay edit-avatar-modal" onclick="closeEditAvatarModal()">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-hidden shadow-2xl modal-content" onclick="event.stopPropagation()">
+            <!-- 弹窗头部 -->
+            <div class="flex items-center justify-between p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold text-gray-900">编辑分身</h3>
+                <button onclick="closeEditAvatarModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors modal-close">
+                    <i class="fas fa-times text-gray-500"></i>
+                </button>
+            </div>
+            
+            <!-- 弹窗内容 -->
+            <div class="p-6">
+                <!-- 分身名称输入 -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">分身名称</label>
+                    <input type="text" id="edit-avatar-name-input" placeholder="请输入分身名称..." 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
+                           maxlength="20">
+                </div>
+                
+                <!-- 分身头像 -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">分身头像</label>
+                    <div class="flex items-center space-x-4">
+                        <div id="edit-avatar-preview" class="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-white text-xl"></i>
+                        </div>
+                        <button onclick="triggerEditPhotoUpload()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                            更换照片
+                        </button>
+                    </div>
+                    <input type="file" id="edit-photo-upload" accept="image/*" class="hidden" onchange="handleEditPhotoUpload(event)">
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex space-x-3">
+                    <button onclick="closeEditAvatarModal()" class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        取消
+                    </button>
+                    <button onclick="saveAvatarEdit()" class="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors hover:scale-105 active:scale-95">
+                        保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 添加分身弹窗 -->
+    <div id="add-avatar-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4 modal-overlay add-avatar-modal" onclick="closeAddAvatarModal()">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-hidden shadow-2xl modal-content" onclick="event.stopPropagation()">
+            <!-- 弹窗头部 -->
+            <div class="flex items-center justify-between p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold text-gray-900">添加新分身</h3>
+                <button onclick="closeAddAvatarModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors modal-close">
+                    <i class="fas fa-times text-gray-500"></i>
+                </button>
+            </div>
+            
+            <!-- 弹窗内容 -->
+            <div class="p-6">
+                <!-- 分身名称输入 -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">分身名称</label>
+                    <input type="text" id="avatar-name-input" placeholder="请输入分身名称..." 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
+                           maxlength="20">
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex space-x-3">
+                    <button onclick="closeAddAvatarModal()" class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        取消
+                    </button>
+                    <button onclick="createAvatar()" class="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors hover:scale-105 active:scale-95">
+                        创建分身
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let isRecording = false;
+        let hasPhoto = false;
+        let hasVoice = false;
+        let currentAbility = 'social'; // 当前选择的能力
+        let avatarCounter = 1; // 分身计数器
+        let selectedColor = 'blue-purple'; // 默认选中的颜色
+        let avatars = []; // 分身数组
+        let currentEditingAvatarId = null; // 当前正在编辑的分身ID
+        
+        // 初始化默认分身
+        function initializeAvatars() {
+            avatars = [{
+                id: 1,
+                name: '我的分身',
+                color: 'blue-purple',
+                type: 'personal',
+                intelligence: 65,
+                memoryCount: 20
+            }];
+            updateAvatarList();
+        }
+        
+        // 更新分身列表显示
+        function updateAvatarList() {
+            const avatarList = document.getElementById('avatar-list');
+            const avatarCount = document.getElementById('avatar-count');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (!avatarList) return; // 如果不在列表页面，直接返回
+            
+            avatarList.innerHTML = '';
+            avatars.forEach(avatar => {
+                const avatarItem = createAvatarItem(avatar);
+                avatarList.appendChild(avatarItem);
+            });
+            
+            if (avatarCount) {
+                avatarCount.textContent = `${avatars.length}个分身`;
+            }
+            
+            // 处理空状态显示
+            if (emptyState) {
+                if (avatars.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    avatarList.classList.add('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    avatarList.classList.remove('hidden');
+                }
+            }
+        }
+        
+        // 创建分身项元素
+        function createAvatarItem(avatar) {
+            const avatarItem = document.createElement('div');
+            avatarItem.className = 'avatar-item bg-white rounded-xl p-4 shadow-card border-2 border-blue-200 cursor-pointer';
+            avatarItem.setAttribute('data-avatar-id', avatar.id);
+            
+            const colorClasses = {
+                'blue-purple': 'bg-gradient-to-br from-blue-400 to-purple-500',
+                'green-blue': 'bg-gradient-to-br from-green-400 to-blue-500',
+                'orange-red': 'bg-gradient-to-br from-orange-400 to-red-500',
+                'purple-pink': 'bg-gradient-to-br from-purple-400 to-pink-500',
+                'yellow-orange': 'bg-gradient-to-br from-yellow-400 to-orange-500'
+            };
+            
+            avatarItem.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 ${colorClasses[avatar.color]} rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white text-lg"></i>
+                    </div>
+                    <div class="flex-1" onclick="viewAvatarAbilities(${avatar.id})">
+                        <h3 class="font-semibold text-gray-900">${avatar.name}</h3>
+                        <p class="text-sm text-gray-600">智能度: ${avatar.intelligence}%</p>
+                        <p class="text-xs text-gray-500">${getTypeText(avatar.type)}</p>
+                    </div>
+                    <div class="flex items-center space-x-2" onclick="event.stopPropagation()">
+                        <button onclick="editAvatar(${avatar.id})" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+                            <i class="fas fa-edit text-gray-500 text-sm"></i>
+                        </button>
+                        <button onclick="deleteAvatar(${avatar.id})" class="w-8 h-8 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center transition-colors">
+                            <i class="fas fa-trash text-red-500 text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return avatarItem;
+        }
+        
+        // 获取类型文本
+        function getTypeText(type) {
+            const typeMap = {
+                'personal': '个人分身',
+                'work': '工作分身',
+                'creative': '创意分身'
+            };
+            return typeMap[type] || '个人分身';
+        }
+        
+        // 显示添加分身弹窗
+        function showAddAvatarModal() {
+            document.getElementById('add-avatar-modal').classList.remove('hidden');
+            document.getElementById('avatar-name-input').value = '';
+            // selectedColor = 'blue-purple'; // 移除颜色选择
+            // updateColorSelection(); // 移除颜色选择
+            
+            // 聚焦到输入框
+            setTimeout(() => {
+                document.getElementById('avatar-name-input').focus();
+            }, 100);
+        }
+        
+        // 关闭添加分身弹窗
+        function closeAddAvatarModal() {
+            document.getElementById('add-avatar-modal').classList.add('hidden');
+        }
+        
+        // 更新颜色选择状态
+        function updateColorSelection() {
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('selected');
+                if (option.getAttribute('data-color') === selectedColor) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+        
+        // 创建新分身
+        function createAvatar() {
+            const nameInput = document.getElementById('avatar-name-input');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('请输入分身名称');
+                return;
+            }
+            
+            if (avatars.length >= 5) {
+                alert('最多只能创建5个分身');
+                return;
+            }
+            
+            // 保存分身名称到临时存储
+            sessionStorage.setItem('newAvatarName', name);
+            
+            // 关闭弹窗并跳转到创建流程
+            closeAddAvatarModal();
+            showPage('create-page');
+        }
+        
+        // 查看分身能力
+        function viewAvatarAbilities(avatarId) {
+            // 保存当前选中的分身ID
+            sessionStorage.setItem('currentAvatarId', avatarId);
+            // 跳转到体验页面
+            showPage('experience-page');
+        }
+        
+        // 编辑分身
+        function editAvatar(avatarId) {
+            const avatar = avatars.find(a => a.id === avatarId);
+            if (!avatar) return;
+            
+            currentEditingAvatarId = avatarId; // 设置当前编辑的分身ID
+
+            // 设置编辑弹窗的值
+            document.getElementById('edit-avatar-name-input').value = avatar.name;
+            document.getElementById('edit-avatar-preview').style.backgroundImage = `url(${avatar.photoUrl || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'})`; // 假设一个默认头像
+            
+            // 显示编辑弹窗
+            document.getElementById('edit-avatar-modal').classList.remove('hidden');
+        }
+
+        // 关闭编辑分身弹窗
+        function closeEditAvatarModal() {
+            document.getElementById('edit-avatar-modal').classList.add('hidden');
+            currentEditingAvatarId = null; // 清空当前编辑的分身ID
+        }
+
+        // 保存编辑的分身
+        function saveAvatarEdit() {
+            const avatarId = currentEditingAvatarId; // 使用当前编辑的分身ID
+            const avatar = avatars.find(a => a.id === parseInt(avatarId));
+            if (!avatar) return;
+
+            const newName = document.getElementById('edit-avatar-name-input').value.trim();
+            if (!newName) {
+                alert('分身名称不能为空');
+                return;
+            }
+            
+            // 更新分身信息
+            avatar.name = newName;
+            
+            // 检查是否有新的照片
+            const hasNewPhoto = sessionStorage.getItem('newAvatarPhoto');
+            if (hasNewPhoto) {
+                // 这里可以添加照片处理逻辑
+                sessionStorage.removeItem('newAvatarPhoto');
+            }
+            
+            updateAvatarList(); // 更新列表显示
+            closeEditAvatarModal();
+            showSuccessMessage(`分身"${newName}"已保存`);
+        }
+
+        // 删除分身
+        function deleteAvatar(avatarId) {
+            const avatar = avatars.find(a => a.id === avatarId);
+            if (!avatar) return;
+            
+            if (avatars.length <= 1) {
+                alert('至少需要保留一个分身');
+                return;
+            }
+            
+            if (confirm(`确定要删除分身"${avatar.name}"吗？`)) {
+                avatars = avatars.filter(a => a.id !== avatarId);
+                updateAvatarList();
+                showSuccessMessage(`分身"${avatar.name}"已删除`);
+            }
+        }
+        
+        // 完成分身创建
+        function finishAvatarCreation() {
+            // 获取临时存储的分身信息
+            const avatarName = sessionStorage.getItem('newAvatarName');
+            const hasPhotoUploaded = sessionStorage.getItem('newAvatarPhoto');
+            
+            if (!avatarName || !hasPhotoUploaded || !hasVoice) {
+                alert('请完成所有步骤');
+                return;
+            }
+            
+            // 创建新分身
+            avatarCounter++;
+            const newAvatar = {
+                id: avatarCounter,
+                name: avatarName,
+                color: 'blue-purple', // 默认颜色
+                type: 'personal', // 默认类型
+                intelligence: 20,
+                memoryCount: 0
+            };
+            
+            avatars.push(newAvatar);
+            updateAvatarList();
+            
+            // 清除临时存储
+            sessionStorage.removeItem('newAvatarName');
+            sessionStorage.removeItem('newAvatarPhoto');
+            
+            // 重置状态
+            hasPhoto = false;
+            hasVoice = false;
+            
+            // 跳转回分身列表页面
+            showPage('avatar-list-page');
+            
+            // 显示成功提示
+            showSuccessMessage(`分身"${avatarName}"创建成功！`);
+        }
+        
+        // 显示成功消息
+        function showSuccessMessage(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-slide-up';
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+        
+        // 能力配置
+        const abilities = {
+            social: {
+                name: '社交属性',
+                unlocked: true,
+                level: 1,
+                responses: [
+                    '你好！很高兴认识你！',
+                    '今天天气真不错，适合出去走走。',
+                    '你最近过得怎么样？',
+                    '有什么有趣的事情想分享吗？',
+                    '我们可以聊聊兴趣爱好。'
+                ]
+            },
+            emotional: {
+                name: '情感分析',
+                unlocked: true,
+                level: 2,
+                responses: [
+                    '我感觉你今天心情不错，对吗？',
+                    '从你的语气中，我感受到了一些兴奋。',
+                    '你似乎对这件事很感兴趣。',
+                    '我注意到你提到这个时语气很轻松。',
+                    '你的情绪状态看起来很好。'
+                ]
+            },
+            knowledge: {
+                name: '知识整合',
+                unlocked: false,
+                level: 3,
+                responses: [
+                    '根据我了解的信息，这个问题可以这样分析...',
+                    '结合多个方面的考虑，我建议...',
+                    '从历史经验来看，这种情况通常...',
+                    '综合分析各种因素，我认为...',
+                    '基于现有的知识体系，这个观点...'
+                ]
+            },
+            prediction: {
+                name: '行为预测',
+                unlocked: false,
+                level: 4,
+                responses: [
+                    '根据你的习惯，你可能会选择...',
+                    '基于以往的行为模式，我预测你会...',
+                    '考虑到你的偏好，你倾向于...',
+                    '按照你的常规做法，你可能会...',
+                    '根据你的决策风格，我建议...'
+                ]
+            },
+            decision: {
+                name: '自主决策',
+                unlocked: false,
+                level: 5,
+                responses: [
+                    '基于当前情况，我建议你选择...',
+                    '考虑到所有因素，我认为最佳方案是...',
+                    '综合分析后，我推荐你...',
+                    '根据我的判断，最有利的选择是...',
+                    '我建议你采取以下行动...'
+                ]
+            }
+        };
+        
+        // 页面切换函数
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 显示目标页面
+            document.getElementById(pageId).classList.add('active');
+            
+            // 如果是创建页面，更新分身名称显示
+            if (pageId === 'create-page') {
+                updateCreatingAvatarName();
+            }
+            
+            // 如果是声音页面，更新分身名称显示
+            if (pageId === 'voice-page') {
+                updateVoiceAvatarName();
+            }
+            
+            // 如果是分身列表页面，更新分身列表
+            if (pageId === 'avatar-list-page') {
+                updateAvatarList();
+            }
+        }
+        
+        // 更新创建页面的分身名称
+        function updateCreatingAvatarName() {
+            const avatarName = sessionStorage.getItem('newAvatarName') || '我的分身';
+            const nameElement = document.getElementById('creating-avatar-name');
+            if (nameElement) {
+                nameElement.textContent = avatarName;
+            }
+        }
+        
+        // 更新声音页面的分身名称
+        function updateVoiceAvatarName() {
+            const avatarName = sessionStorage.getItem('newAvatarName') || '我的分身';
+            const nameElement = document.getElementById('voice-avatar-name');
+            if (nameElement) {
+                nameElement.textContent = avatarName;
+            }
+        }
+        
+        // 返回首页
+        function goToHome() {
+            // 返回记忆银行首页
+            window.location.href = 'index.html';
+        }
+
+        // 返回介绍页面
+        function goBackToIntro() {
+            // 清理临时存储的数据
+            sessionStorage.removeItem('newAvatarName');
+            sessionStorage.removeItem('newAvatarPhoto');
+            
+            // 重置状态
+            hasPhoto = false;
+            hasVoice = false;
+            
+            // 返回介绍页面
+            showPage('intro-page');
+        }
+
+        // 返回照片上传页面
+        function goBackToPhotoPage() {
+            showPage('create-page');
+        }
+        
+        // 检查页面来源
+        function checkPageSource() {
+            // 检查是否从index.html进入
+            if (document.referrer && document.referrer.includes('index.html')) {
+                console.log('从记忆银行首页进入');
+            } else {
+                // 如果没有来源页面，可以设置默认行为
+                console.log('直接访问页面');
+            }
+        }
+        
+        // 触发文件上传
+        function triggerFileUpload() {
+            document.getElementById('photo-upload').click();
+        }
+        
+        // 处理照片上传
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                hasPhoto = true;
+                // 更新上传区域显示
+                const uploadArea = document.querySelector('.upload-area');
+                uploadArea.innerHTML = `
+                    <img src="${URL.createObjectURL(file)}" alt="上传的照片" class="w-full h-full object-cover rounded-full">
+                `;
+                uploadArea.classList.remove('upload-area');
+                
+                // 启用下一步按钮
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                nextBtn.classList.add('btn-primary');
+                nextBtn.disabled = false;
+                
+                // 保存照片文件到临时存储
+                sessionStorage.setItem('newAvatarPhoto', 'uploaded');
+            }
+        }
+
+        // 触发编辑照片上传
+        function triggerEditPhotoUpload() {
+            document.getElementById('edit-photo-upload').click();
+        }
+
+        // 处理编辑照片上传
+        function handleEditPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('edit-avatar-preview').style.backgroundImage = `url(${URL.createObjectURL(file)})`;
+                // 保存照片文件到临时存储
+                sessionStorage.setItem('newAvatarPhoto', 'uploaded');
+            }
+        }
+        
+        // 跳转到声音克隆页面
+        function goToVoicePage() {
+            showPage('voice-page');
+        }
+
+        // 切换录音状态
+        function toggleRecording() {
+            const recordBtn = document.getElementById('record-btn');
+            const recordIcon = document.getElementById('record-icon');
+            const playBtn = document.getElementById('play-btn');
+            const rerecordBtn = document.getElementById('rerecord-btn');
+            const completeBtn = document.getElementById('complete-btn');
+            
+            if (!isRecording) {
+                // 开始录音
+                isRecording = true;
+                recordIcon.className = 'fas fa-stop text-2xl text-white';
+                recordBtn.classList.add('animate-pulse-gentle');
+                
+                // 模拟录音完成
+                setTimeout(() => {
+                    isRecording = false;
+                    recordIcon.className = 'fas fa-check text-2xl text-white';
+                    recordBtn.classList.remove('animate-pulse-gentle');
+                    recordBtn.classList.remove('gradient-accent');
+                    recordBtn.classList.add('bg-green-500');
+                    
+                    // 启用播放和重新录制按钮
+                    playBtn.disabled = false;
+                    rerecordBtn.disabled = false;
+                    
+                    // 启用完成按钮
+                    hasVoice = true;
+                    completeBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                    completeBtn.classList.add('btn-primary');
+                    completeBtn.disabled = false;
+                }, 3000);
+            } else {
+                // 停止录音
+                isRecording = false;
+                recordIcon.className = 'fas fa-check text-2xl text-white';
+                recordBtn.classList.remove('animate-pulse-gentle');
+                recordBtn.classList.remove('gradient-accent');
+                recordBtn.classList.add('bg-green-500');
+                
+                // 启用播放和重新录制按钮
+                playBtn.disabled = false;
+                rerecordBtn.disabled = false;
+                
+                // 启用完成按钮
+                hasVoice = true;
+                completeBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                completeBtn.classList.add('btn-primary');
+                completeBtn.disabled = false;
+            }
+        }
+
+        // 打开能力弹窗
+        function openAbilityModal(abilityName) {
+            const ability = abilities[abilityName];
+            const modalTitle = document.getElementById('modal-title');
+            const abilityInfo = document.getElementById('ability-info');
+            const modalChatMessages = document.getElementById('modal-chat-messages');
+            const modalMessageInput = document.getElementById('modal-message-input');
+            
+            // 设置当前能力
+            currentAbility = abilityName;
+
+            modalTitle.textContent = `${ability.name}能力体验`;
+            
+            if (ability.unlocked) {
+                abilityInfo.innerHTML = `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-check-circle text-green-500 mr-2 text-lg"></i>
+                            <span class="text-green-700 font-medium text-lg">能力已解锁</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-green-600 text-sm font-medium">当前智能度</span>
+                                <span class="text-green-700 font-semibold">${ability.level * 20}%</span>
+                            </div>
+                            <div class="w-full bg-green-200 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full transition-all duration-500" style="width: ${ability.level * 20}%"></div>
+                            </div>
+                        </div>
+                        <p class="text-green-600 text-sm mt-3 leading-relaxed">
+                            <strong>能力描述:</strong> ${ability.responses[0]}
+                        </p>
+                    </div>
+                `;
+            } else {
+                const progress = Math.min(100, Math.max(0, ((ability.level - 1) * 10 + 30) / 2));
+                abilityInfo.innerHTML = `
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-lock text-yellow-500 mr-2 text-lg"></i>
+                            <span class="text-yellow-700 font-medium text-lg">能力未解锁</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-yellow-600 text-sm font-medium">解锁进度</span>
+                                <span class="text-yellow-700 font-semibold">${Math.round(progress)}%</span>
+                            </div>
+                            <div class="w-full bg-yellow-200 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full transition-all duration-500" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                        <p class="text-yellow-600 text-sm mt-3 leading-relaxed">
+                            <strong>解锁条件:</strong> 再存储${(ability.level - 1) * 10 + 30}条记忆
+                        </p>
+                        <p class="text-yellow-600 text-sm mt-2 leading-relaxed">
+                            <strong>能力预览:</strong> ${ability.responses[0]}
+                        </p>
+                    </div>
+                `;
+            }
+
+            // 清空对话框并显示欢迎消息
+            modalChatMessages.innerHTML = '';
+            showModalWelcomeMessage(abilityName);
+
+            // 显示弹窗
+            document.getElementById('ability-modal').classList.remove('hidden');
+            
+            // 聚焦到输入框
+            setTimeout(() => {
+                modalMessageInput.focus();
+            }, 100);
+        }
+
+        // 关闭能力弹窗
+        function closeAbilityModal() {
+            document.getElementById('ability-modal').classList.add('hidden');
+        }
+
+        // 显示弹窗欢迎消息
+        function showModalWelcomeMessage(abilityName) {
+            const ability = abilities[abilityName];
+            const welcomeMessage = document.createElement('div');
+            welcomeMessage.classList.add('flex', 'justify-start', 'mb-2');
+            welcomeMessage.innerHTML = `
+                <div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-[80%]">
+                    <div class="font-medium text-blue-600">${ability.name}</div>
+                    <div class="text-sm mt-1">你好！我是你的数字分身，现在可以体验我的${ability.name}能力了。</div>
+                </div>
+            `;
+            document.getElementById('modal-chat-messages').appendChild(welcomeMessage);
+        }
+
+        // 发送弹窗消息
+        function sendModalMessage() {
+            const messageInput = document.getElementById('modal-message-input');
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.classList.add('flex', 'justify-end', 'mb-2');
+            userMessageDiv.innerHTML = `
+                <div class="bg-blue-500 text-white p-3 rounded-lg max-w-[80%] text-sm">
+                    ${message}
+                </div>
+            `;
+            document.getElementById('modal-chat-messages').appendChild(userMessageDiv);
+            messageInput.value = '';
+
+            // 模拟分身回复
+            const ability = abilities[currentAbility];
+            if (ability.unlocked) {
+                setTimeout(() => {
+                    const botMessageDiv = document.createElement('div');
+                    botMessageDiv.classList.add('flex', 'justify-start', 'mb-2');
+                    botMessageDiv.innerHTML = `
+                        <div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-[80%] text-sm">
+                            ${ability.responses[Math.floor(Math.random() * ability.responses.length)]}
+                        </div>
+                    `;
+                    document.getElementById('modal-chat-messages').appendChild(botMessageDiv);
+                    
+                    // 滚动到底部
+                    const chatMessages = document.getElementById('modal-chat-messages');
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    const botMessageDiv = document.createElement('div');
+                    botMessageDiv.classList.add('flex', 'justify-start', 'mb-2');
+                    botMessageDiv.innerHTML = `
+                        <div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-[80%] text-sm">
+                            抱歉，${ability.name}能力尚未解锁。请继续存储记忆来解锁这个能力。
+                        </div>
+                    `;
+                    document.getElementById('modal-chat-messages').appendChild(botMessageDiv);
+                    
+                    // 滚动到底部
+                    const chatMessages = document.getElementById('modal-chat-messages');
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 500);
+            }
+            
+            // 滚动到底部
+            const chatMessages = document.getElementById('modal-chat-messages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 添加页面切换动画
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('animate-fade-in');
+            });
+            
+            checkPageSource(); // 检查页面来源
+            initializeAvatars(); // 初始化分身列表
+            
+            // 添加颜色选择事件
+            // document.querySelectorAll('.color-option').forEach(option => { // 移除颜色选择
+            //     option.addEventListener('click', function() {
+            //         selectedColor = this.getAttribute('data-color');
+            //         updateColorSelection();
+            //     });
+            // });
+            
+            // 添加ESC键关闭弹窗功能
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    closeAbilityModal();
+                    closeAddAvatarModal();
+                    closeEditAvatarModal(); // 添加关闭编辑弹窗的快捷键
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

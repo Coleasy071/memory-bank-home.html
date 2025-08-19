@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>碎片记忆 </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#007AFF',
+                        secondary: '#5856D6',
+                        accent: '#FF9500',
+                        success: '#34C759',
+                        warning: '#FF9500',
+                        error: '#FF3B30',
+                        background: '#F2F2F7',
+                        surface: '#FFFFFF',
+                        surfaceSecondary: '#F9F9F9',
+                        vintage: {
+                            50: '#FEF7ED',
+                            100: '#FED7AA',
+                            200: '#FDBA74',
+                            300: '#FB923C',
+                            400: '#F97316',
+                            500: '#EA580C',
+                            600: '#C2410C',
+                            700: '#9A3412',
+                            800: '#7C2D12',
+                            900: '#431407'
+                        },
+                        retro: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            300: '#7DD3FC',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                            700: '#0369A1',
+                            800: '#075985',
+                            900: '#0C4A6E'
+                        },
+                        gray: {
+                            50: '#F2F2F7',
+                            100: '#E5E5EA',
+                            200: '#D1D1D6',
+                            300: '#C7C7CC',
+                            400: '#8E8E93',
+                            500: '#636366',
+                            600: '#48484A',
+                            700: '#3A3A3C',
+                            800: '#2C2C2E',
+                            900: '#1C1C1E'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                        retro: ['Courier New', 'Monaco', 'Menlo', 'monospace']
+                    },
+                    spacing: {
+                        'xs': '4px',
+                        'sm': '8px',
+                        'md': '16px',
+                        'lg': '24px',
+                        'xl': '32px',
+                        '2xl': '48px'
+                    },
+                    boxShadow: {
+                        'card': '0 2px 8px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 4px 16px rgba(0, 0, 0, 0.12)',
+                        'floating': '0 8px 32px rgba(0, 0, 0, 0.12)',
+                        'interactive': '0 8px 24px rgba(0, 122, 255, 0.15)',
+                        'vintage': '0 4px 20px rgba(251, 146, 60, 0.15)',
+                        'retro': '0 4px 20px rgba(14, 165, 233, 0.15)'
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'md': '8px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        'vintage': '20px'
+                    },
+                    animation: {
+                        'puzzle-in': 'puzzleIn 0.6s ease-out',
+                        'shake': 'shake 0.5s ease-in-out',
+                        'fade-slide': 'fadeSlide 0.4s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate'
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.3s ease-out;
+            }
+            .animate-slide-up {
+                animation: slideUp 0.3s ease-out;
+            }
+            .animate-scale-in {
+                animation: scaleIn 0.2s ease-out;
+            }
+            .animate-pulse-gentle {
+                animation: pulseGentle 2s ease-in-out infinite;
+            }
+            
+            /* 记忆拼图样式 */
+            .puzzle-piece {
+                clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 75% 75%, 75% 100%, 50% 75%, 0% 75%);
+            }
+            
+            .puzzle-container {
+                background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+                border: 2px dashed #38bdf8;
+            }
+            
+            /* 复古未来风样式 */
+            .vintage-card {
+                background: linear-gradient(135deg, #fef7ed 0%, #fed7aa 100%);
+                border: 2px solid #fb923c;
+                box-shadow: 0 4px 20px rgba(251, 146, 60, 0.15);
+            }
+            
+            .retro-card {
+                background: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 100%);
+                border: 2px solid #38bdf8;
+                box-shadow: 0 4px 20px rgba(14, 165, 233, 0.15);
+            }
+            
+            /* 记忆盲盒样式 */
+            .memory-box {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                transform-style: preserve-3d;
+                transition: transform 0.6s ease;
+            }
+            
+            .memory-box:hover {
+                transform: rotateY(10deg) rotateX(5deg);
+            }
+            
+            /* 老化效果 */
+            .aging-card {
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .aging-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(45deg, transparent 30%, rgba(0,0,0,0.1) 50%, transparent 70%);
+                transform: translateX(-100%);
+                transition: transform 0.8s ease;
+            }
+            
+            .aging-card:hover::before {
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseGentle {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.02); opacity: 0.9; }
+        }
+        
+        @keyframes puzzleIn {
+            from { 
+                transform: scale(0) rotate(180deg); 
+                opacity: 0; 
+            }
+            to { 
+                transform: scale(1) rotate(0deg); 
+                opacity: 1; 
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes fadeSlide {
+            from { 
+                transform: translateX(-20px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateX(0); 
+                opacity: 1; 
+            }
+        }
+        
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(251, 146, 60, 0.5); }
+            to { box-shadow: 0 0 20px rgba(251, 146, 60, 0.8); }
+        }
+
+        /* 设备适配 */
+        @media (max-width: 430px) {
+            .container {
+                max-width: 430px;
+                margin: 0 auto;
+            }
+        }
+
+        /* 安全区域适配 */
+        .safe-top {
+            height: env(safe-area-inset-top);
+        }
+        .safe-bottom {
+            height: env(safe-area-inset-bottom);
+        }
+
+        /* 触摸目标优化 */
+        button, .cursor-pointer {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        /* 焦点状态优化 */
+        button:focus-visible, 
+        a:focus-visible, 
+        .cursor-pointer:focus-visible {
+            outline: 2px solid #007AFF;
+            outline-offset: 2px;
+            border-radius: 8px;
+        }
+
+        /* 高对比度模式支持 */
+        @media (prefers-contrast: high) {
+            .text-gray-500 {
+                color: #636366 !important;
+            }
+            .text-gray-400 {
+                color: #8E8E93 !important;
+            }
+        }
+
+        /* 减少动画模式支持 */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* 深色模式支持 */
+        @media (prefers-color-scheme: dark) {
+            .bg-background {
+                background-color: #1C1C1E;
+            }
+            .bg-surface {
+                background-color: #2C2C2E;
+            }
+            .text-gray-900 {
+                color: #F2F2F7;
+            }
+            .text-gray-700 {
+                color: #E5E5EA;
+            }
+            .text-gray-500 {
+                color: #C7C7CC;
+            }
+        }
+        
+        /* 记忆DNA采集样式 */
+        .dna-helix {
+            background: linear-gradient(45deg, #007AFF 25%, transparent 25%), 
+                        linear-gradient(-45deg, #007AFF 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #007AFF 75%), 
+                        linear-gradient(-45deg, transparent 75%, #007AFF 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        
+        /* 时光盒子样式 */
+        .time-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .time-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        /* 盲盒卡片样式 */
+        .blind-box-card {
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        
+        .blind-box-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg) translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        
+        .blind-box-card:hover::before {
+            transform: rotate(45deg) translateX(100%);
+        }
+        
+        .blind-box-card:hover {
+            border-color: rgba(147, 51, 234, 0.3);
+            box-shadow: 0 10px 30px rgba(147, 51, 234, 0.2);
+        }
+        
+        /* 盲盒进入按钮样式 */
+        .blind-box-enter-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .blind-box-enter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .blind-box-enter-btn:hover::before {
+            left: 100%;
+        }
+        
+        /* 问号图标动画 */
+        .blind-box-card .fa-question {
+            animation: bounceGentle 2s ease-in-out infinite;
+        }
+        
+        .blind-box-card:hover .fa-question {
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen font-sans text-gray-900 overflow-x-hidden">
+    <!-- 顶部状态栏 - 固定标题和返回按钮 -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100" role="banner">
+        <!-- 返回按钮 - 固定在左上方 -->
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="index.html" class="flex items-center text-primary hover:text-primary/80 transition-colors" aria-label="返回主页">
+                <i class="fa fa-arrow-left mr-2" aria-hidden="true"></i>
+                <span class="text-lg font-bold">碎片记忆・回溯记忆人生</span>
+            </a>
+            <div class="text-right">
+                <p class="text-xs text-gray-500">今天也是回忆满满的一天</p>
+        </div>
+        </div>
+    </header>
+
+    <!-- 中部核心区 -->
+    <div class="bg-white min-h-screen">
+        <!-- 融合的核心信息块 - 默认只显示回忆进度 -->
+        <div class="container mx-auto px-6 py-6" role="progressbar" aria-label="回忆探索进度" aria-valuenow="23" aria-valuemin="0" aria-valuemax="100">
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-4">
+                <!-- 回忆探索进度 - 始终显示 -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                <span class="text-sm font-medium text-gray-700">回忆探索进度</span>
+                <span class="text-sm font-bold text-primary">已收集 23/100 个回忆碎片</span>
+            </div>
+                    
+                    <!-- 记忆拼图容器 - 折叠显示7个拼图 -->
+                    <div class="puzzle-container rounded-xl p-4 mb-3">
+                        <div class="flex justify-center space-x-1 mb-3">
+                            <!-- 已收集的拼图块 - 只显示7个 -->
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="1"></div>
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="2"></div>
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="3"></div>
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="4"></div>
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="5"></div>
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="6"></div>
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="7"></div>
+                        </div>
+                        
+                        <!-- 进度指示器 -->
+                        <div class="flex items-center justify-center">
+                            <div class="relative w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center animate-bounce-gentle">
+                                <i class="fa fa-hourglass-half text-primary text-sm" aria-hidden="true"></i>
+                    </div>
+                </div>
+                        
+                        <!-- 激励提示 -->
+                        <div class="text-center">
+                            <p class="text-xs text-gray-500 mb-2">距离解锁「时光收藏家」徽章还差 5 个碎片</p>
+                            <div class="inline-flex items-center space-x-2 bg-gradient-to-r from-accent/10 to-warning/10 px-3 py-1 rounded-full">
+                                <i class="fa fa-star text-accent text-xs"></i>
+                                <span class="text-xs font-medium text-accent">再收集 2 个碎片即可解锁！</span>
+            </div>
+                        </div>
+                    </div>
+        </div>
+
+                <!-- 展开/折叠按钮 -->
+                <div class="text-center border-t border-gray-100 pt-3">
+                    <button class="text-xs text-primary hover:text-primary/80 transition-colors flex items-center justify-center mx-auto" 
+                            id="toggleInfoView" 
+                            onclick="
+                                const extraInfoView = document.getElementById('extraInfoView');
+                                const toggleText = document.getElementById('toggleText');
+                                const toggleIcon = document.getElementById('toggleIcon');
+                                
+                                if (extraInfoView.classList.contains('hidden')) {
+                                    // 展开 - 显示'我的成就'和'记忆收集趋势图表'
+                                    extraInfoView.classList.remove('hidden');
+                                    toggleText.textContent = '收起信息';
+                                    toggleIcon.classList.remove('fa-chevron-down');
+                                    toggleIcon.classList.add('fa-chevron-up');
+                                    
+                                    // 添加展开动画
+                                    extraInfoView.style.opacity = '0';
+                                    extraInfoView.style.transform = 'translateY(-10px)';
+                                    extraInfoView.style.transition = 'all 0.3s ease-out';
+                                    
+                                    setTimeout(() => {
+                                        extraInfoView.style.opacity = '1';
+                                        extraInfoView.style.transform = 'translateY(0)';
+                                    }, 10);
+                                } else {
+                                    // 折叠 - 隐藏'我的成就'和'记忆收集趋势图表'
+                                    extraInfoView.style.opacity = '0';
+                                    extraInfoView.style.transform = 'translateY(-10px)';
+                                    extraInfoView.style.transition = 'all 0.3s ease-out';
+                                    
+                                    setTimeout(() => {
+                                        extraInfoView.classList.add('hidden');
+                                        extraInfoView.style.transition = '';
+                                    }, 300);
+                                    
+                                    toggleText.textContent = '展开更多信息';
+                                    toggleIcon.classList.remove('fa-chevron-up');
+                                    toggleIcon.classList.add('fa-chevron-down');
+                                }
+                            ">
+                        <span id="toggleText">展开更多信息</span>
+                        <i class="fa fa-chevron-down ml-1 transition-transform duration-300" id="toggleIcon"></i>
+                    </button>
+                </div>
+
+                <!-- 折叠的额外信息 - 默认隐藏 -->
+                <div class="hidden mt-4 space-y-4" id="extraInfoView">
+        <!-- 成就徽章区 -->
+                    <div class="border-t border-gray-100 pt-4">
+            <h2 class="text-sm font-medium text-gray-700 mb-3">我的成就</h2>
+            <div class="flex space-x-4 overflow-x-auto scrollbar-hide pb-2" role="list" aria-label="成就徽章列表">
+                            <!-- 已解锁徽章 -->
+                            <div class="flex-shrink-0 flex flex-col items-center group" id="badge1" role="listitem" tabindex="0">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-200 to-yellow-400 flex items-center justify-center shadow-md mb-1 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg cursor-pointer">
+                        <i class="fa fa-compass text-yellow-700 text-xl" aria-hidden="true"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">回忆探索者</span>
+                                <!-- 悬浮提示 -->
+                                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                                    点击查看详情
+                </div>
+                            </div>
+                            
+                            <div class="flex-shrink-0 flex flex-col items-center group" id="badge2" role="listitem" tabindex="0">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-200 to-blue-400 flex items-center justify-center shadow-md mb-1 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg cursor-pointer">
+                        <i class="fa fa-home text-blue-700 text-xl" aria-hidden="true"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">家庭故事家</span>
+                                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                                    点击查看详情
+                </div>
+                            </div>
+                            
+                            <!-- 未解锁徽章 - 显示获取条件 -->
+                            <div class="flex-shrink-0 flex flex-col items-center group" id="badge3" role="listitem" tabindex="0">
+                                <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center shadow-md mb-1 opacity-50 transition-all duration-300 group-hover:opacity-70 cursor-pointer">
+                        <i class="fa fa-lock text-gray-400 text-xl" aria-hidden="true"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-400">时光守护者</span>
+                                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                                    连续7天回答卡片可解锁
+                </div>
+                            </div>
+                            
+                            <div class="flex-shrink-0 flex flex-col items-center group" id="badge4" role="listitem" tabindex="0">
+                                <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center shadow-md mb-1 opacity-50 transition-all duration-300 group-hover:opacity-70 cursor-pointer">
+                        <i class="fa fa-lock text-gray-400 text-xl" aria-hidden="true"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-400">社交达人</span>
+                                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                                    邀请3位好友参与可解锁
+                </div>
+                            </div>
+                            
+                            <div class="flex-shrink-0 flex flex-col items-center group" id="badge5" role="listitem" tabindex="0">
+                                <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center shadow-md mb-1 opacity-50 transition-all duration-300 group-hover:opacity-70 cursor-pointer">
+                        <i class="fa fa-lock text-gray-400 text-xl" aria-hidden="true"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-400">创作大师</span>
+                                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                                    创建10张自定义卡片可解锁
+                </div>
+            </div>
+        </div>
+                    </div>
+
+                    <!-- 记忆收集趋势图表 -->
+                    <div class="border-t border-gray-100 pt-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-gray-600">本周收集趋势</span>
+                            <span class="text-xs text-success">+12%</span>
+                        </div>
+                        <div class="flex items-end space-x-1 h-8">
+                            <div class="w-4 bg-primary/20 rounded-t" style="height: 40%"></div>
+                            <div class="w-4 bg-primary/30 rounded-t" style="height: 60%"></div>
+                            <div class="w-4 bg-primary/40 rounded-t" style="height: 80%"></div>
+                            <div class="w-4 bg-primary/50 rounded-t" style="height: 70%"></div>
+                            <div class="w-4 bg-primary/60 rounded-t" style="height: 90%"></div>
+                            <div class="w-4 bg-primary/70 rounded-t" style="height: 100%"></div>
+                            <div class="w-4 bg-primary/80 rounded-t" style="height: 85%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>周一</span>
+                            <span>周二</span>
+                            <span>周三</span>
+                            <span>周四</span>
+                            <span>周五</span>
+                            <span>周六</span>
+                            <span>周日</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 完整拼图视图 - 默认隐藏 -->
+                <div class="hidden mt-4" id="fullPuzzleView">
+                    <div class="border-t border-gray-100 pt-4">
+                        <h3 class="text-sm font-medium text-gray-700 mb-3">完整拼图视图</h3>
+                        <div class="grid grid-cols-10 gap-1 mb-3">
+                            <!-- 已收集的拼图块 -->
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="1"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="2"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="3"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="4"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="5"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="6"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="7"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="8"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="9"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="10"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="11"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="12"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="13"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="14"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="15"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="16"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="17"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="18"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="19"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="20"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="21"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="22"></div>
+                            <div class="w-6 h-6 bg-gradient-to-br from-primary to-secondary rounded puzzle-piece animate-puzzle-in" data-fragment="23"></div>
+                            
+                            <!-- 未收集的拼图块 -->
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="24"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="25"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="26"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="27"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="28"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="29"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="30"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="31"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="32"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="33"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="34"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="35"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="36"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="37"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="38"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="39"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="40"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="41"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="42"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="43"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="44"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="45"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="46"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="47"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="48"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="49"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="50"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="51"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="52"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="53"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="54"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="55"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="56"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="57"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="58"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="59"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="60"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="61"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="62"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="63"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="64"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="65"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="66"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="67"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="68"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="69"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="60"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="71"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="72"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="73"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="74"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="75"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="76"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="77"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="78"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="79"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="80"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="81"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="82"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="83"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="84"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="85"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="86"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="87"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="88"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="89"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="90"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="91"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="92"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="93"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="94"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="95"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="96"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="97"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="98"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="99"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded opacity-50" data-fragment="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-6 py-4">
+            <!-- 快捷入口栏 - 记忆盲盒样式 -->
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <!-- 今日回忆推荐 - 主推主题 -->
+                <div class="memory-box rounded-xl shadow-card p-4 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1 cursor-pointer group" id="mainMemoryBox" onclick="window.location.href='today-memory-recommendation.html'">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fa fa-star text-green-500 text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-bold mb-1 text-white">今日回忆推荐</h3>
+                    <p class="text-xs text-white/80 mb-2">80后童年动画</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-white/60">点击进入</span>
+                        <i class="fa fa-arrow-right text-white/60 text-xs"></i>
+                    </div>
+                    <!-- 备选主题提示 -->
+                    <div class="absolute inset-0 bg-black/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="text-white text-xs font-medium">点击进入记忆推荐</span>
+                    </div>
+                </div>
+                
+                <!-- 未完成继续 - 老化效果 -->
+                <div class="aging-card bg-white rounded-xl shadow-card p-4 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1 cursor-pointer" onclick="window.location.href='unfinished-continue.html'">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center mb-3">
+                        <i class="fa fa-history text-blue-500 text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-bold mb-1 text-gray-900">未完成继续</h3>
+                    <p class="text-xs text-gray-500 mb-2">停在「校园运动会」</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-success rounded-full"></div>
+                            <div class="w-2 h-2 bg-success rounded-full"></div>
+                            <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                            <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                            <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                        </div>
+                        <span class="text-xs text-primary font-medium">2/5</span>
+                    </div>
+                    <!-- 老化提示 -->
+                    <div class="mt-2 text-xs text-gray-400">
+                        <i class="fa fa-clock-o mr-1"></i>
+                        已暂停 3 天
+                    </div>
+                </div>
+                
+                <!-- 双人回忆模式 -->
+                <div class="bg-white rounded-xl shadow-card p-4 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1 cursor-pointer" onclick="window.location.href='dual-memory.html'">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-100 to-pink-200 flex items-center justify-center mb-3">
+                        <i class="fa fa-handshake-o text-pink-500 text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-bold mb-1 text-gray-900">双人回忆模式</h3>
+                    <p class="text-xs text-gray-500 mb-2">邀请亲友一起回忆</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-400">与亲友回溯记忆</span>
+                        <i class="fa fa-users text-pink-500 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 好友动态提示 - 情感化推送 -->
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 mb-4 flex items-start shadow-sm border-l-4 border-primary cursor-pointer hover:shadow-md transition-all duration-300" onclick="navigateToMessagePreview()">
+                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3 flex-shrink-0">
+                    <i class="fa fa-bell text-primary"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-700 mb-1">亲友刚刚回答了「你的童年外号」卡片，快来看看～</p>
+                    <div class="flex items-center space-x-2">
+                        <button class="text-xs text-primary font-medium hover:text-primary/80 transition-colors" onclick="event.stopPropagation(); navigateToMessagePreview()">查看详情</button>
+                        <span class="text-xs text-gray-400">•</span>
+                        <span class="text-xs text-gray-400">2 分钟前</span>
+                    </div>
+                </div>
+                <button class="text-gray-400 ml-2 hover:text-gray-600 transition-colors" onclick="event.stopPropagation(); dismissMessage()">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <!-- 时光盒子 - 盲盒记忆样式 -->
+            <div class="mb-4">
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900 mb-1">时光盒子</h2>
+                            <p class="text-sm text-gray-500">每日抽取珍贵回忆，解锁限定奖励</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-primary mb-1">3</div>
+                            <div class="text-xs text-gray-500">今日剩余</div>
+                        </div>
+                    </div>
+
+                    <!-- 盲盒展示区域 -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <!-- 问号卡片1 -->
+                        <div class="blind-box-card bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl p-4 text-center cursor-pointer group hover:shadow-lg transition-all duration-300 transform hover:-translate-y-2" onclick="openTimeBoxInteractive()">
+                            <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full mx-auto mb-3 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform duration-300">
+                                <i class="fa fa-question text-white text-2xl font-bold"></i>
+                            </div>
+                            <div class="text-xs text-gray-600 font-medium">神秘回忆</div>
+                            <div class="text-xs text-gray-400 mt-1">点击抽取</div>
+                        </div>
+
+                        <!-- 问号卡片2 -->
+                        <div class="blind-box-card bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl p-4 text-center cursor-pointer group hover:shadow-lg transition-all duration-300 transform hover:-translate-y-2" onclick="openTimeBoxInteractive()">
+                            <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-indigo-400 rounded-full mx-auto mb-3 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform duration-300">
+                                <i class="fa fa-question text-white text-2xl font-bold"></i>
+                            </div>
+                            <div class="text-xs text-gray-600 font-medium">童年宝藏</div>
+                            <div class="text-xs text-gray-400 mt-1">点击抽取</div>
+                        </div>
+
+                        <!-- 问号卡片3 -->
+                        <div class="blind-box-card bg-gradient-to-br from-green-100 to-emerald-100 rounded-xl p-4 text-center cursor-pointer group hover:shadow-lg transition-all duration-300 transform hover:-translate-y-2" onclick="openTimeBoxInteractive()">
+                            <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-emerald-400 rounded-full mx-auto mb-3 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform duration-300">
+                                <i class="fa fa-question text-white text-2xl font-bold"></i>
+                            </div>
+                            <div class="text-xs text-gray-600 font-medium">青春时光</div>
+                            <div class="text-xs text-gray-400 mt-1">点击抽取</div>
+                        </div>
+                    </div>
+
+                    <!-- 进入按钮 -->
+                    <div class="text-center">
+                        <button class="blind-box-enter-btn bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 active:scale-95 flex items-center justify-center mx-auto" onclick="openTimeBoxInteractive()">
+                            <i class="fa fa-gift mr-2 text-lg"></i>
+                            进入时光盒子
+                        </button>
+                        <p class="text-xs text-gray-400 mt-3">摇一摇手机或点击抽取珍贵回忆</p>
+                    </div>
+
+                    <!-- 今日奖励提示 -->
+                    <div class="mt-6 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg p-4 border border-amber-200">
+                        <div class="flex items-center">
+                            <i class="fa fa-star text-amber-500 mr-3 text-lg"></i>
+                            <div>
+                                <p class="text-sm font-medium text-amber-800">今日特别奖励</p>
+                                <p class="text-xs text-amber-600">完成任意回忆任务可获得「时光守护者」限定徽章</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 记忆DNA采集弹窗 -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center" id="dnaModal">
+        <div class="bg-surface rounded-xl w-full max-w-lg mx-4 shadow-xl animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900 flex items-center">
+                    <i class="fa fa-dna text-primary mr-2"></i>
+                    记忆DNA采集
+                </h3>
+                <p class="text-sm text-gray-500 mt-1">7道基础问卷，帮助我们了解您的记忆特征</p>
+                    </div>
+            <div class="p-5">
+                <form id="dnaForm">
+                    <div class="space-y-4">
+                        <!-- 年龄阶段 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">您的年龄阶段</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="ageGroup" value="60s" class="mr-2 text-primary">
+                                    <span class="text-sm">60后 (1960-1969)</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="ageGroup" value="80s" class="mr-2 text-primary">
+                                    <span class="text-sm">80后 (1980-1989)</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- 成长环境 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">主要成长环境</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="environment" value="city" class="mr-2 text-primary">
+                                    <span class="text-sm">城市</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="environment" value="rural" class="mr-2 text-primary">
+                                    <span class="text-sm">农村</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- 家庭结构 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">童年家庭结构</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="familyStructure" value="nuclear" class="mr-2 text-primary">
+                                    <span class="text-sm">核心家庭</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="familyStructure" value="extended" class="mr-2 text-primary">
+                                    <span class="text-sm">大家庭</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- 兴趣爱好 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">童年主要兴趣</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="interests" value="outdoor" class="mr-2 text-primary">
+                                    <span class="text-sm">户外活动</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="interests" value="indoor" class="mr-2 text-primary">
+                                    <span class="text-sm">室内游戏</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- 社交偏好 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">社交偏好</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="socialPreference" value="group" class="mr-2 text-primary">
+                                    <span class="text-sm">群体活动</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="socialPreference" value="individual" class="mr-2 text-primary">
+                                    <span class="text-sm">个人独处</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- 情感表达 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">情感表达方式</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="emotionalExpression" value="direct" class="mr-2 text-primary">
+                                    <span class="text-sm">直接表达</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="emotionalExpression" value="indirect" class="mr-2 text-primary">
+                                    <span class="text-sm">含蓄表达</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- 记忆偏好 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">记忆偏好</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="memoryPreference" value="visual" class="mr-2 text-primary">
+                                    <span class="text-sm">视觉记忆</span>
+                                </label>
+                                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                    <input type="radio" name="memoryPreference" value="emotional" class="mr-2 text-primary">
+                                    <span class="text-sm">情感记忆</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-3 mt-6">
+                        <button type="submit" class="flex-1 bg-primary text-white font-bold py-3 rounded-lg transition-all duration-300 hover:bg-primary/90 active:scale-95">
+                            完成采集
+                </button>
+                        <button type="button" class="flex-1 bg-gray-100 text-gray-600 font-medium py-3 rounded-lg transition-all duration-300 hover:bg-gray-200 active:scale-95" id="closeDnaModal">
+                            稍后再说
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 时光盒子弹窗 -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center" id="timeBoxModal">
+        <div class="bg-surface rounded-xl w-full max-w-md mx-4 shadow-xl animate-slide-up">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900 flex items-center">
+                    <i class="fa fa-gift text-accent mr-2"></i>
+                    时光盒子
+                </h3>
+                <p class="text-sm text-gray-500 mt-1">今日剩余 <span class="text-primary font-bold">3</span> 次抽取机会</p>
+            </div>
+            <div class="p-5">
+                <div class="text-center mb-6">
+                    <div class="time-box w-24 h-24 rounded-xl mx-auto mb-4 flex items-center justify-center">
+                        <i class="fa fa-question text-white text-3xl"></i>
+                    </div>
+                    <p class="text-sm text-gray-600">摇一摇手机或点击抽取</p>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-xl"></i>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-xl"></i>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-xl"></i>
+                    </div>
+                </div>
+                
+                <button class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 rounded-lg mb-3 transition-all duration-300 hover:from-purple-600 hover:to-pink-600 active:scale-95" id="drawMemoryTask">
+                    抽取记忆任务
+                </button>
+                <button class="w-full bg-gray-100 text-gray-600 font-medium py-3 rounded-lg transition-all duration-300 hover:bg-gray-200 active:scale-95" id="closeTimeBoxModal">
+                    稍后再说
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 卡片组弹窗 -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center" id="cardSetModal">
+        <div class="bg-surface rounded-xl w-full max-w-md mx-4 shadow-xl animate-slide-up">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900" id="modalTitle">校园时光</h3>
+                <p class="text-sm text-gray-500" id="modalSubtitle">5张卡片，找回课间十分钟的快乐</p>
+            </div>
+            <div class="p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm text-gray-600">完成进度 0/5</span>
+                    <span class="text-sm font-medium text-gray-700">预计耗时 8 分钟</span>
+                </div>
+                <div class="grid grid-cols-5 gap-2 mb-6">
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-lg"></i>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-lg"></i>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-lg"></i>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-lg"></i>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 aspect-square flex items-center justify-center text-gray-400">
+                        <i class="fa fa-question text-lg"></i>
+                    </div>
+                </div>
+                
+                <!-- 年龄差异化提示 -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 mb-4 border-l-4 border-blue-400">
+                    <div class="flex items-center">
+                        <i class="fa fa-lightbulb-o text-blue-500 mr-2"></i>
+                        <div>
+                            <p class="text-xs font-medium text-blue-700">80后专属回忆</p>
+                            <p class="text-xs text-blue-600">包含动画、游戏、校园生活等主题</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="w-full bg-primary text-white font-bold py-3 rounded-lg mb-3 transition-all duration-300 hover:bg-primary/90 active:scale-95" id="startRecallBtn">开始回忆</button>
+                <button class="w-full bg-gray-100 text-gray-600 font-medium py-3 rounded-lg transition-all duration-300 hover:bg-gray-200 active:scale-95" id="closeModalBtn">稍后再说</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 徽章详情弹窗 -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center" id="badgeModal">
+        <div class="bg-surface rounded-xl w-full max-w-md mx-4 shadow-xl animate-slide-up">
+            <div class="p-5 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-900" id="badgeModalTitle">回忆探索者</h3>
+                <button id="closeBadgeModalBtn" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-5">
+                <div class="flex justify-center mb-4">
+                    <div class="w-20 h-20 rounded-full bg-gradient-to-br from-yellow-200 to-yellow-400 flex items-center justify-center shadow-md">
+                        <i class="fa fa-compass text-yellow-700 text-3xl"></i>
+                    </div>
+                </div>
+                <p class="text-center text-sm text-gray-500 mb-5" id="badgeModalDesc">首次完成任意回忆卡片组即可解锁</p>
+                <div class="bg-gray-50 rounded-lg p-4 mb-5">
+                    <p class="text-xs text-gray-400 mb-1">获取时间</p>
+                    <p class="text-sm font-medium text-gray-700">2025.08.10</p>
+                </div>
+                <button class="w-full bg-primary/10 text-primary font-medium py-3 rounded-lg transition-all duration-300 hover:bg-primary/20 active:scale-95">查看我的成就</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息详情弹窗 -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center" id="messageDetailModal">
+        <div class="bg-surface rounded-xl w-full max-w-lg mx-4 shadow-xl animate-slide-up max-h-[90vh] overflow-y-auto">
+            <!-- 弹窗头部 -->
+            <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-purple-50">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                            <i class="fa fa-user text-blue-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">亲友动态</h3>
+                            <p class="text-sm text-gray-500">2 分钟前</p>
+                        </div>
+                    </div>
+                    <button id="closeMessageModalBtn" class="text-gray-400 hover:text-gray-600 transition-colors p-2">
+                        <i class="fa fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 弹窗内容 -->
+            <div class="p-5">
+                <!-- 消息主体 -->
+                <div class="bg-white rounded-xl p-4 mb-4 border border-gray-100 shadow-sm">
+                    <div class="flex items-start mb-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center mr-3 flex-shrink-0">
+                            <i class="fa fa-comment text-green-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-700 mb-2">亲友刚刚回答了「你的童年外号」卡片，快来看看～</p>
+                            <div class="flex items-center space-x-2 text-xs text-gray-500">
+                                <span><i class="fa fa-clock-o mr-1"></i>2 分钟前</span>
+                                <span><i class="fa fa-user mr-1"></i>来自：小明</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 卡片详情 -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 mb-4 border border-blue-200">
+                    <h4 class="text-sm font-bold text-blue-800 mb-2 flex items-center">
+                        <i class="fa fa-question-circle mr-2"></i>
+                        你的童年外号
+                    </h4>
+                    <p class="text-xs text-blue-700 mb-3">这张卡片记录了小明关于童年外号的珍贵回忆</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs bg-blue-200 text-blue-800 px-2 py-1 rounded-full">童年回忆</span>
+                            <span class="text-xs bg-green-200 text-green-800 px-2 py-1 rounded-full">已完成</span>
+                        </div>
+                        <span class="text-xs text-blue-600">3分钟前完成</span>
+                    </div>
+                </div>
+                
+                <!-- 互动选项 -->
+                <div class="space-y-3">
+                    <button class="w-full bg-primary text-white font-bold py-3 rounded-lg transition-all duration-300 hover:bg-primary/90 active:scale-95 flex items-center justify-center" onclick="viewFullAnswer()">
+                        <i class="fa fa-eye mr-2"></i>
+                        查看完整回答
+                    </button>
+                    
+                    <button class="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium py-3 rounded-lg transition-all duration-300 hover:from-green-600 hover:to-emerald-600 active:scale-95 flex items-center justify-center" onclick="answerSameCard()">
+                        <i class="fa fa-reply mr-2"></i>
+                        我也来回答这张卡片
+                    </button>
+                    
+                    <button class="w-full bg-gray-100 text-gray-600 font-medium py-3 rounded-lg transition-all duration-300 hover:bg-gray-200 active:scale-95 flex items-center justify-center" onclick="likeMemory()">
+                        <i class="fa fa-heart mr-2"></i>
+                        给这个回忆点赞
+                    </button>
+                </div>
+                
+                <!-- 相关推荐 -->
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <h5 class="text-sm font-medium text-gray-700 mb-3">相关推荐</h5>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-gray-50 rounded-lg p-3 cursor-pointer hover:bg-gray-100 transition-colors" onclick="handleRelatedCardClick('童年游戏')">
+                            <div class="text-xs font-medium text-gray-700 mb-1">童年游戏</div>
+                            <div class="text-xs text-gray-500">和小明一起回忆</div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3 cursor-pointer hover:bg-gray-100 transition-colors" onclick="handleRelatedCardClick('校园生活')">
+                            <div class="text-xs font-medium text-gray-700 mb-1">校园生活</div>
+                            <div class="text-xs text-gray-500">共同话题</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态管理
+        const appState = {
+            userProfile: {
+                ageGroup: null,
+                environment: null,
+                familyStructure: null,
+                interests: null,
+                socialPreference: null,
+                emotionalExpression: null,
+                memoryPreference: null
+            },
+            memoryProgress: {
+                collected: 23,
+                total: 100,
+                todayCollected: 5,
+                weeklyTrend: [4, 6, 8, 7, 9, 10, 8]
+            },
+            timeBoxRemaining: 3,
+            currentTheme: '80s' // 默认80后主题
+        };
+
+        // 悬浮按钮交互
+        const floatingButton = document.getElementById('floatingButton');
+        const floatingMenu = document.getElementById('floatingMenu');
+
+        floatingButton.addEventListener('click', () => {
+            floatingMenu.classList.toggle('hidden');
+            floatingButton.classList.toggle('active');
+            if (floatingButton.classList.contains('active')) {
+                floatingButton.innerHTML = '<i class="fa fa-times"></i>';
+            } else {
+                floatingButton.innerHTML = '<i class="fa fa-plus"></i>';
+            }
+        });
+
+        // 点击其他区域关闭悬浮菜单
+        document.addEventListener('click', (e) => {
+            if (!floatingButton.contains(e.target) && !floatingMenu.contains(e.target)) {
+                floatingMenu.classList.add('hidden');
+                floatingButton.classList.remove('active');
+                floatingButton.innerHTML = '<i class="fa fa-plus"></i>';
+            }
+        });
+
+        // 记忆DNA采集功能
+        const memoryDNABtn = document.getElementById('memoryDNA');
+        const dnaModal = document.getElementById('dnaModal');
+        const closeDnaModal = document.getElementById('closeDnaModal');
+        const dnaForm = document.getElementById('dnaForm');
+
+        memoryDNABtn.addEventListener('click', () => {
+            dnaModal.classList.remove('hidden');
+            dnaModal.classList.add('flex');
+        });
+
+        closeDnaModal.addEventListener('click', () => {
+            dnaModal.classList.add('hidden');
+            dnaModal.classList.remove('flex');
+        });
+
+        // 处理DNA表单提交
+        dnaForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(dnaForm);
+            
+            // 收集表单数据
+            for (let [key, value] of formData.entries()) {
+                appState.userProfile[key] = value;
+            }
+            
+            // 根据年龄组设置主题
+            if (appState.userProfile.ageGroup === '60s') {
+                appState.currentTheme = '60s';
+                updateThemeContent();
+            } else if (appState.userProfile.ageGroup === '80s') {
+                appState.currentTheme = '80s';
+                updateThemeContent();
+            }
+            
+            // 显示成功提示
+            showNotification('记忆DNA采集完成！', 'success');
+            
+            // 关闭弹窗
+            dnaModal.classList.add('hidden');
+            dnaModal.classList.remove('flex');
+            
+            // 更新推荐内容
+            updateRecommendations();
+        });
+
+        // 时光盒子功能
+        const timeBoxModal = document.getElementById('timeBoxModal');
+        const closeTimeBoxModal = document.getElementById('closeTimeBoxModal');
+        const drawMemoryTask = document.getElementById('drawMemoryTask');
+
+        // 跳转到时光盒子交互页面
+        function openTimeBoxInteractive() {
+            // 显示加载提示
+            showNotification('正在进入时光盒子...', 'info');
+            
+            // 添加页面跳转动画效果
+            const timeBoxSection = document.querySelector('.blind-box-card');
+            if (timeBoxSection) {
+                timeBoxSection.style.transform = 'scale(0.95)';
+                timeBoxSection.style.transition = 'all 0.3s ease-out';
+                
+                setTimeout(() => {
+                    timeBoxSection.style.transform = 'scale(1.05)';
+                    timeBoxSection.style.boxShadow = '0 20px 40px rgba(147, 51, 234, 0.3)';
+                    
+                    setTimeout(() => {
+                        // 跳转到时光盒子交互页面
+                        window.location.href = 'time-box-interactive.html';
+                    }, 300);
+                }, 200);
+            } else {
+                // 如果没有找到元素，直接跳转
+                setTimeout(() => {
+                    window.location.href = 'time-box-interactive.html';
+                }, 1000);
+            }
+        }
+
+        // 模拟时光盒子抽取
+        function openTimeBox() {
+            timeBoxModal.classList.remove('hidden');
+            timeBoxModal.classList.add('flex');
+        }
+
+        closeTimeBoxModal.addEventListener('click', () => {
+            timeBoxModal.classList.add('hidden');
+            timeBoxModal.classList.remove('flex');
+        });
+
+        drawMemoryTask.addEventListener('click', () => {
+            if (appState.timeBoxRemaining > 0) {
+                // 抽取记忆任务
+                const task = drawRandomTask();
+                showTaskResult(task);
+                appState.timeBoxRemaining--;
+                updateTimeBoxDisplay();
+            } else {
+                showNotification('今日抽取次数已用完，明天再来吧！', 'info');
+            }
+        });
+
+        // 抽取随机任务
+        function drawRandomTask() {
+            const tasks = [
+                { type: '选择题', title: '童年最爱的零食', difficulty: '简单', time: '2分钟', reward: '1个碎片' },
+                { type: '图片标记', title: '标记老物件', difficulty: '中等', time: '3分钟', reward: '2个碎片' },
+                { type: '语音故事', title: '讲述童年趣事', difficulty: '困难', time: '5分钟', reward: '3个碎片' },
+                { type: '选择题', title: '校园生活回忆', difficulty: '简单', time: '2分钟', reward: '1个碎片' },
+                { type: '图片标记', title: '标记童年游戏', difficulty: '中等', time: '3分钟', reward: '2个碎片' }
+            ];
+            
+            // 5%概率获得金色任务
+            if (Math.random() < 0.05) {
+                return {
+                    type: '金色任务',
+                    title: '珍贵回忆收集',
+                    difficulty: '稀有',
+                    time: '8分钟',
+                    reward: '5个碎片 + 限定徽章',
+                    isGolden: true
+                };
+            }
+            
+            return tasks[Math.floor(Math.random() * tasks.length)];
+        }
+
+        // 显示任务结果
+        function showTaskResult(task) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center';
+            modal.innerHTML = `
+                <div class="bg-surface rounded-xl w-full max-w-md mx-4 shadow-xl animate-slide-up p-6 text-center">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-accent to-warning mx-auto mb-4 flex items-center justify-center ${task.isGolden ? 'animate-glow' : ''}">
+                        <i class="fa fa-gift text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">${task.title}</h3>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm text-gray-600">类型：${task.type}</p>
+                        <p class="text-sm text-gray-600">难度：${task.difficulty}</p>
+                        <p class="text-sm text-gray-600">预计时间：${task.time}</p>
+                        <p class="text-sm text-primary font-medium">奖励：${task.reward}</p>
+                    </div>
+                    <button class="w-full bg-primary text-white font-bold py-3 rounded-lg transition-all duration-300 hover:bg-primary/90 active:scale-95" onclick="this.closest('.fixed').remove()">
+                        开始任务
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // 3秒后自动关闭
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.remove();
+                }
+            }, 3000);
+        }
+
+        // 更新时光盒子显示
+        function updateTimeBoxDisplay() {
+            const remainingDisplay = document.querySelector('.text-primary.font-bold');
+            if (remainingDisplay) {
+                remainingDisplay.textContent = appState.timeBoxRemaining;
+            }
+        }
+
+        // 卡片组点击效果
+        const cardSets = document.querySelectorAll('[id^="cardSet"]');
+        const cardSetModal = document.getElementById('cardSetModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const startRecallBtn = document.getElementById('startRecallBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        cardSets.forEach(cardSet => {
+            cardSet.addEventListener('click', () => {
+                // 添加弹跳动画
+                cardSet.classList.add('animate-scale-in');
+                setTimeout(() => {
+                    cardSet.classList.remove('animate-scale-in');
+                    // 显示弹窗
+                    modalTitle.textContent = cardSet.querySelector('h3').textContent;
+                    modalSubtitle.textContent = cardSet.querySelector('p').textContent;
+                    cardSetModal.classList.remove('hidden');
+                    cardSetModal.classList.add('flex');
+                }, 500);
+            });
+        });
+
+        // 关闭弹窗
+        closeModalBtn.addEventListener('click', () => {
+            cardSetModal.classList.add('hidden');
+            cardSetModal.classList.remove('flex');
+        });
+
+        // 开始回忆按钮
+        startRecallBtn.addEventListener('click', () => {
+            // 这里可以添加跳转到卡片回答页的逻辑
+            showNotification('开始回忆之旅！', 'success');
+            cardSetModal.classList.add('hidden');
+            cardSetModal.classList.remove('flex');
+        });
+
+        // 徽章交互
+        const badges = document.querySelectorAll('[id^="badge"]');
+        const badgeModal = document.getElementById('badgeModal');
+        const badgeModalTitle = document.getElementById('badgeModalTitle');
+        const badgeModalDesc = document.getElementById('badgeModalDesc');
+        const closeBadgeModalBtn = document.getElementById('closeBadgeModalBtn');
+
+        badges.forEach(badge => {
+            badge.addEventListener('click', () => {
+                if (badge.id === 'badge1') {
+                    badgeModalTitle.textContent = '回忆探索者';
+                    badgeModalDesc.textContent = '首次完成任意回忆卡片组即可解锁';
+                    badgeModal.classList.remove('hidden');
+                    badgeModal.classList.add('flex');
+                } else if (badge.id === 'badge2') {
+                    badgeModalTitle.textContent = '家庭故事家';
+                    badgeModalDesc.textContent = '完成3个家庭主题回忆卡片组';
+                    badgeModal.classList.remove('hidden');
+                    badgeModal.classList.add('flex');
+                }
+            });
+
+            // 长按显示获取条件
+            badge.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                if (badge.id === 'badge3') {
+                    showNotification('连续7天回答卡片可解锁「时光守护者」', 'info');
+                } else if (badge.id === 'badge4') {
+                    showNotification('邀请3位好友参与可解锁「社交达人」', 'info');
+                } else if (badge.id === 'badge5') {
+                    showNotification('创建10张自定义卡片可解锁「创作大师」', 'info');
+                }
+            });
+        });
+
+        // 关闭徽章弹窗
+        closeBadgeModalBtn.addEventListener('click', () => {
+            badgeModal.classList.add('hidden');
+            badgeModal.classList.remove('flex');
+        });
+
+        // 点击模态框外部关闭
+        cardSetModal.addEventListener('click', (e) => {
+            if (e.target === cardSetModal) {
+                cardSetModal.classList.add('hidden');
+                cardSetModal.classList.remove('flex');
+            }
+        });
+
+        badgeModal.addEventListener('click', (e) => {
+            if (e.target === badgeModal) {
+                badgeModal.classList.add('hidden');
+                badgeModal.classList.remove('flex');
+            }
+        });
+
+        dnaModal.addEventListener('click', (e) => {
+            if (e.target === dnaModal) {
+                dnaModal.classList.add('hidden');
+                dnaModal.classList.remove('flex');
+            }
+        });
+
+        timeBoxModal.addEventListener('click', (e) => {
+            if (e.target === timeBoxModal) {
+                timeBoxModal.classList.add('hidden');
+                timeBoxModal.classList.remove('flex');
+            }
+        });
+
+        // 记忆盲盒摇一摇功能
+        let lastTime = 0;
+        let lastX = 0;
+        let lastY = 0;
+        let lastZ = 0;
+        const SHAKE_THRESHOLD = 8000;
+
+        function deviceShakeHandler(event) {
+            const currentTime = new Date().getTime();
+            if ((currentTime - lastTime) > 100) {
+                const diffTime = currentTime - lastTime;
+                lastTime = currentTime;
+
+                const acceleration = event.accelerationIncludingGravity;
+                const x = acceleration.x;
+                const y = acceleration.y;
+                const z = acceleration.z;
+
+                const speed = Math.abs(x + y + z - lastX - lastY - lastZ) / diffTime * 10000;
+
+                if (speed > SHAKE_THRESHOLD) {
+                    // 摇动检测到，切换备选主题
+                    switchMainMemoryBox();
+                }
+
+                lastX = x;
+                lastY = y;
+                lastZ = z;
+            }
+        }
+
+        // 切换主推记忆主题
+        function switchMainMemoryBox() {
+            const mainBox = document.getElementById('mainMemoryBox');
+            const themes = [
+                { title: '80后童年动画', desc: '经典动画回忆', color: 'from-green-500 to-green-600' },
+                { title: '校园生活点滴', desc: '课间十分钟的快乐', color: 'from-blue-500 to-blue-600' },
+                { title: '流行文化记忆', desc: '那个年代的潮流', color: 'from-purple-500 to-purple-600' }
+            ];
+            
+            const randomTheme = themes[Math.floor(Math.random() * themes.length)];
+            mainBox.style.background = `linear-gradient(135deg, ${randomTheme.color})`;
+            mainBox.querySelector('h3').textContent = randomTheme.title;
+            mainBox.querySelector('p').textContent = randomTheme.desc;
+            
+            // 添加摇动动画
+            mainBox.classList.add('animate-shake');
+            setTimeout(() => {
+                mainBox.classList.remove('animate-shake');
+            }, 500);
+        }
+
+        // 添加触摸反馈优化
+        const touchElements = document.querySelectorAll('.cursor-pointer, button');
+        touchElements.forEach(element => {
+            element.addEventListener('touchstart', () => {
+                element.style.transform = 'scale(0.98)';
+            });
+            
+            element.addEventListener('touchend', () => {
+                element.style.transform = '';
+            });
+        });
+
+        // 优化滚动性能
+        const scrollContainers = document.querySelectorAll('.overflow-x-auto');
+        scrollContainers.forEach(container => {
+            container.style.webkitOverflowScrolling = 'touch';
+            container.style.scrollBehavior = 'smooth';
+        });
+
+        // 添加键盘导航支持
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!cardSetModal.classList.contains('hidden')) {
+                    cardSetModal.classList.add('hidden');
+                    cardSetModal.classList.remove('flex');
+                }
+                if (!badgeModal.classList.contains('hidden')) {
+                    badgeModal.classList.add('hidden');
+                    badgeModal.classList.remove('flex');
+                }
+                if (!dnaModal.classList.contains('hidden')) {
+                    dnaModal.classList.add('hidden');
+                    dnaModal.classList.remove('flex');
+                }
+                if (!timeBoxModal.classList.contains('hidden')) {
+                    timeBoxModal.classList.add('hidden');
+                    timeBoxModal.classList.remove('flex');
+                }
+                if (!messageDetailModal.classList.contains('hidden')) {
+                    closeMessageDetail();
+                }
+                if (!floatingMenu.classList.contains('hidden')) {
+                    floatingMenu.classList.add('hidden');
+                    floatingButton.classList.remove('active');
+                    floatingButton.innerHTML = '<i class="fa fa-plus"></i>';
+                }
+            }
+        });
+
+        // 优化动画性能
+        const animatedElements = document.querySelectorAll('[class*="animate-"]');
+        animatedElements.forEach(element => {
+            element.style.willChange = 'transform, opacity';
+        });
+
+        // 主题内容更新
+        function updateThemeContent() {
+            if (appState.currentTheme === '60s') {
+                // 60后主题内容
+                updateCardSetContent('60s');
+            } else {
+                // 80后主题内容
+                updateCardSetContent('80s');
+            }
+        }
+
+        function updateCardSetContent(theme) {
+            const cardSet1 = document.getElementById('cardSet1');
+            const cardSet2 = document.getElementById('cardSet2');
+            
+            if (theme === '60s') {
+                // 60后内容
+                cardSet1.querySelector('h3').textContent = '老物件故事';
+                cardSet1.querySelector('p').textContent = '6张卡片，讲述那些陪伴一生的老物件';
+                cardSet1.querySelector('.bg-gradient-to-br').className = 'absolute inset-0 bg-gradient-to-br from-vintage-500 to-vintage-700';
+                
+                cardSet2.querySelector('h3').textContent = '家族往事';
+                cardSet2.querySelector('p').textContent = '5张卡片，回忆家族的历史故事';
+                cardSet2.querySelector('.bg-gradient-to-br').className = 'absolute inset-0 bg-gradient-to-br from-retro-500 to-retro-700';
+            } else {
+                // 80后内容
+                cardSet1.querySelector('h3').textContent = '校园时光';
+                cardSet1.querySelector('p').textContent = '5张卡片，找回课间十分钟的快乐';
+                cardSet1.querySelector('.bg-gradient-to-br').className = 'absolute inset-0 bg-gradient-to-br from-blue-500 to-indigo-600';
+                
+                cardSet2.querySelector('h3').textContent = '童年游戏厅';
+                cardSet2.querySelector('p').textContent = '4张卡片，重温街机厅的欢乐时光';
+                cardSet2.querySelector('.bg-gradient-to-br').className = 'absolute inset-0 bg-gradient-to-br from-amber-500 to-orange-600';
+            }
+        }
+
+        // 更新推荐内容
+        function updateRecommendations() {
+            // 根据用户DNA特征更新推荐
+            if (appState.userProfile.ageGroup === '60s') {
+                // 60后推荐
+                showNotification('为您推荐60后专属回忆主题', 'info');
+            } else if (appState.userProfile.ageGroup === '80s') {
+                // 80后推荐
+                showNotification('为您推荐80后专属回忆主题', 'info');
+            }
+        }
+
+        // 通知系统
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 left-1/2 transform -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-white text-sm font-medium transition-all duration-300 ${
+                type === 'success' ? 'bg-success' : 
+                type === 'error' ? 'bg-error' : 
+                type === 'warning' ? 'bg-warning' : 'bg-primary'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // 显示动画
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translate(-50%, 0)';
+            }, 100);
+            
+            // 自动隐藏
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translate(-50%, -20px)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 检查设备是否支持摇一摇
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', deviceShakeHandler, false);
+            }
+            
+            // 初始化主题
+            updateThemeContent();
+            
+            // 显示欢迎消息
+            setTimeout(() => {
+                showNotification('欢迎来到碎片记忆，开始收集您的珍贵回忆吧！', 'success');
+            }, 1000);
+            
+            // 初始化拼图展开/折叠功能
+            initPuzzleToggle();
+            
+            // 测试消息提醒功能
+            console.log('消息提醒功能初始化完成');
+            console.log('messageDetailModal:', messageDetailModal);
+            console.log('closeMessageModalBtn:', closeMessageModalBtn);
+            
+            // 验证消息提醒相关元素是否存在
+            if (messageDetailModal) {
+                console.log('✅ 消息详情弹窗元素已找到');
+            } else {
+                console.error('❌ 消息详情弹窗元素未找到');
+            }
+            
+            if (closeMessageModalBtn) {
+                console.log('✅ 关闭消息按钮元素已找到');
+            } else {
+                console.error('❌ 关闭消息按钮元素未找到');
+            }
+        });
+
+        // 简单的展开/折叠功能
+        function toggleExtraInfo() {
+            const extraInfoView = document.getElementById('extraInfoView');
+            const toggleText = document.getElementById('toggleText');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (extraInfoView.classList.contains('hidden')) {
+                // 展开 - 显示"我的成就"和"记忆收集趋势图表"
+                extraInfoView.classList.remove('hidden');
+                toggleText.textContent = '收起信息';
+                toggleIcon.classList.remove('fa-chevron-down');
+                toggleIcon.classList.add('fa-chevron-up');
+                
+                // 添加展开动画
+                extraInfoView.style.opacity = '0';
+                extraInfoView.style.transform = 'translateY(-10px)';
+                extraInfoView.style.transition = 'all 0.3s ease-out';
+                
+                setTimeout(() => {
+                    extraInfoView.style.opacity = '1';
+                    extraInfoView.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
+                // 折叠 - 隐藏"我的成就"和"记忆收集趋势图表"
+                extraInfoView.style.opacity = '0';
+                extraInfoView.style.transform = 'translateY(-10px)';
+                extraInfoView.style.transition = 'all 0.3s ease-out';
+                
+                setTimeout(() => {
+                    extraInfoView.classList.add('hidden');
+                    extraInfoView.style.transition = '';
+                }, 300);
+                
+                toggleText.textContent = '展开更多信息';
+                toggleIcon.classList.remove('fa-chevron-up');
+                toggleIcon.classList.add('fa-chevron-down');
+            }
+        }
+
+        // 初始化拼图展开/折叠功能
+        function initPuzzleToggle() {
+            const toggleBtn = document.getElementById('toggleInfoView');
+            const extraInfoView = document.getElementById('extraInfoView');
+            const chevronIcon = toggleBtn.querySelector('i');
+            let isExpanded = false;
+            
+            toggleBtn.addEventListener('click', () => {
+                if (isExpanded) {
+                    // 折叠 - 隐藏"我的成就"和"记忆收集趋势图表"
+                    extraInfoView.classList.add('hidden');
+                    toggleBtn.querySelector('span').textContent = '展开更多信息';
+                    chevronIcon.classList.remove('fa-chevron-up');
+                    chevronIcon.classList.add('fa-chevron-down');
+                    isExpanded = false;
+                    
+                    // 添加折叠动画效果
+                    extraInfoView.style.transition = 'all 0.3s ease-out';
+                    setTimeout(() => {
+                        extraInfoView.style.transition = '';
+                    }, 300);
+                } else {
+                    // 展开 - 显示"我的成就"和"记忆收集趋势图表"
+                    extraInfoView.classList.remove('hidden');
+                    toggleBtn.querySelector('span').textContent = '收起信息';
+                    chevronIcon.classList.remove('fa-chevron-down');
+                    chevronIcon.classList.add('fa-chevron-up');
+                    isExpanded = true;
+                    
+                    // 添加展开动画效果
+                    extraInfoView.style.transition = 'all 0.3s ease-out';
+                    setTimeout(() => {
+                        extraInfoView.style.transition = '';
+                    }, 300);
+                }
+            });
+            
+            // 添加鼠标悬停效果
+            toggleBtn.addEventListener('mouseenter', () => {
+                toggleBtn.style.transform = 'scale(1.05)';
+            });
+            
+            toggleBtn.addEventListener('mouseleave', () => {
+                toggleBtn.style.transform = 'scale(1)';
+            });
+        }
+
+        // 消息提醒相关功能
+        const messageDetailModal = document.getElementById('messageDetailModal');
+        const closeMessageModalBtn = document.getElementById('closeMessageModalBtn');
+
+        // 显示消息详情弹窗
+        function showMessageDetail() {
+            // 检查弹窗元素是否存在
+            if (!messageDetailModal) {
+                console.error('消息详情弹窗元素未找到');
+                return;
+            }
+            
+            // 显示弹窗
+            messageDetailModal.classList.remove('hidden');
+            messageDetailModal.classList.add('flex');
+            
+            // 添加弹窗显示动画
+            messageDetailModal.style.opacity = '0';
+            messageDetailModal.style.transform = 'scale(0.95) translateY(-20px)';
+            messageDetailModal.style.transition = 'all 0.3s ease-out';
+            
+            setTimeout(() => {
+                messageDetailModal.style.opacity = '1';
+                messageDetailModal.style.transform = 'scale(1) translateY(0)';
+            }, 10);
+            
+            // 显示成功提示
+            showNotification('正在加载消息详情...', 'success');
+            
+            // 添加弹窗显示后的交互逻辑
+            console.log('消息详情弹窗已显示');
+        }
+
+        // 关闭消息详情弹窗
+        function closeMessageDetail() {
+            // 检查弹窗元素是否存在
+            if (!messageDetailModal) {
+                console.error('消息详情弹窗元素未找到');
+                return;
+            }
+            
+            // 添加关闭动画
+            messageDetailModal.style.opacity = '0';
+            messageDetailModal.style.transform = 'scale(0.95) translateY(-20px)';
+            messageDetailModal.style.transition = 'all 0.3s ease-out';
+            
+            setTimeout(() => {
+                messageDetailModal.classList.add('hidden');
+                messageDetailModal.classList.remove('flex');
+                messageDetailModal.style.transition = '';
+                
+                // 显示关闭提示
+                showNotification('已返回碎片记忆页', 'info');
+                
+                // 添加弹窗关闭后的交互逻辑
+                console.log('消息详情弹窗已关闭，返回碎片记忆页');
+            }, 300);
+        }
+
+        // 关闭消息提示（从主页面移除）
+        function dismissMessage() {
+            const messageElement = document.querySelector('.bg-gradient-to-r.from-blue-50.to-purple-50');
+            if (messageElement) {
+                // 添加消失动画
+                messageElement.style.opacity = '0';
+                messageElement.style.transform = 'translateX(-100%)';
+                messageElement.style.transition = 'all 0.5s ease-out';
+                
+                setTimeout(() => {
+                    messageElement.remove();
+                    showNotification('消息已关闭', 'info');
+                    console.log('消息提示已从主页面移除');
+                }, 500);
+            }
+        }
+
+        // 绑定消息弹窗关闭事件
+        if (closeMessageModalBtn) {
+            closeMessageModalBtn.addEventListener('click', closeMessageDetail);
+        }
+
+        // 点击弹窗外部关闭
+        if (messageDetailModal) {
+            messageDetailModal.addEventListener('click', (e) => {
+                if (e.target === messageDetailModal) {
+                    closeMessageDetail();
+                }
+            });
+        }
+
+        // 键盘ESC键关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!messageDetailModal.classList.contains('hidden')) {
+                    closeMessageDetail();
+                }
+                // ... existing code ...
+            }
+        });
+
+        // 处理相关推荐卡片点击事件
+        function handleRelatedCardClick(theme) {
+            // 显示选择提示
+            showNotification(`您选择了「${theme}」主题`, 'success');
+            
+            // 关闭消息弹窗
+            closeMessageDetail();
+            
+            // 根据主题执行相应操作
+            setTimeout(() => {
+                if (theme === '童年游戏') {
+                    // 跳转到童年游戏卡片组
+                    showNotification('正在为您准备童年游戏回忆卡片...', 'info');
+                    console.log('选择了童年游戏主题');
+                    // 这里可以添加跳转逻辑
+                } else if (theme === '校园生活') {
+                    // 跳转到校园生活卡片组
+                    showNotification('正在为您准备校园生活回忆卡片...', 'info');
+                    console.log('选择了校园生活主题');
+                    // 这里可以添加跳转逻辑
+                }
+            }, 1000);
+        }
+
+        // 查看完整回答
+        function viewFullAnswer() {
+            showNotification('正在加载完整回答...', 'info');
+            
+            // 模拟加载过程
+            setTimeout(() => {
+                // 这里可以显示完整的回答内容
+                showNotification('已加载完整回答内容', 'success');
+                
+                // 可以在这里添加显示完整回答的弹窗或跳转逻辑
+                // 例如：跳转到回答详情页面
+                // window.location.href = 'answer-detail.html?id=123';
+                
+                console.log('查看完整回答功能已执行');
+            }, 1500);
+        }
+
+        // 回答相同卡片
+        function answerSameCard() {
+            showNotification('正在准备「你的童年外号」卡片...', 'info');
+            
+            // 模拟准备过程
+            setTimeout(() => {
+                showNotification('卡片已准备就绪，开始回忆吧！', 'success');
+                
+                // 关闭消息弹窗
+                closeMessageDetail();
+                
+                // 这里可以添加跳转到卡片回答页面的逻辑
+                // 例如：跳转到卡片回答页面
+                // window.location.href = 'card-answer.html?card=childhood-nickname';
+                
+                console.log('回答相同卡片功能已执行');
+            }, 2000);
+        }
+
+        // 点赞功能
+        function likeMemory() {
+            // 获取当前点击的按钮
+            const likeButton = event.currentTarget;
+            const heartIcon = likeButton.querySelector('.fa-heart');
+            
+            // 切换点赞状态
+            if (likeButton.classList.contains('liked')) {
+                // 取消点赞
+                likeButton.classList.remove('liked');
+                likeButton.classList.remove('bg-red-500', 'text-white');
+                likeButton.classList.add('bg-gray-100', 'text-gray-600');
+                heartIcon.classList.remove('fa-heart', 'text-red-500');
+                heartIcon.classList.add('fa-heart-o');
+                
+                showNotification('已取消点赞', 'info');
+                console.log('已取消点赞');
+            } else {
+                // 添加点赞
+                likeButton.classList.add('liked');
+                likeButton.classList.remove('bg-gray-100', 'text-gray-600');
+                likeButton.classList.add('bg-red-500', 'text-white');
+                heartIcon.classList.remove('fa-heart-o');
+                heartIcon.classList.add('fa-heart', 'text-red-500');
+                
+                // 添加点赞动画
+                likeButton.classList.add('animate-pulse-gentle');
+                setTimeout(() => {
+                    likeButton.classList.remove('animate-pulse-gentle');
+                }, 1000);
+                
+                showNotification('点赞成功！', 'success');
+                console.log('点赞成功');
+            }
+        }
+
+        // 导航到消息预览页面
+        function navigateToMessagePreview() {
+            // 显示加载提示
+            showNotification('正在跳转到消息详情页面...', 'info');
+            
+            // 添加页面跳转动画效果
+            const messageCard = document.querySelector('.bg-gradient-to-r.from-blue-50.to-purple-50');
+            if (messageCard) {
+                messageCard.style.transform = 'scale(0.95)';
+                messageCard.style.transition = 'all 0.3s ease-out';
+                
+                setTimeout(() => {
+                    messageCard.style.transform = 'scale(1.05)';
+                    messageCard.style.boxShadow = '0 20px 40px rgba(0, 122, 255, 0.3)';
+                    
+                    setTimeout(() => {
+                        // 跳转到消息预览页面
+                        window.location.href = 'message-preview.html';
+                    }, 300);
+                }, 200);
+            } else {
+                // 如果没有找到消息卡片，直接跳转
+                setTimeout(() => {
+                    window.location.href = 'message-preview.html';
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>

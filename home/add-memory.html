@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加记忆 - 主线记忆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', 'Arial', sans-serif;
+            background: #FFFFFF;
+            min-height: 100vh;
+            color: #1C1C1E;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            padding: 24px;
+            padding-top: 120px;
+            padding-bottom: 100px;
+        }
+
+        /* 固定顶部导航栏 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 430px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .nav-header {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 6px;
+        }
+
+        .nav-subtitle {
+            font-size: 14px;
+            color: #636366;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #007AFF;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.2);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+
+        .save-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-container {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+        }
+
+        .dimension-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dimension-option {
+            padding: 15px 20px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 140px;
+        }
+
+        .dimension-option:hover {
+            border-color: #007AFF;
+            background: rgba(0, 122, 255, 0.02);
+        }
+
+        .dimension-option.selected {
+            border-color: #007AFF;
+            background: rgba(0, 122, 255, 0.1);
+            color: #007AFF;
+        }
+
+        .dimension-option .icon {
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            background: #FFFFFF;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #007AFF;
+            background: rgba(0, 122, 255, 0.02);
+        }
+
+        .textarea-field {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 12px 20px;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            background: rgba(0, 122, 255, 0.1);
+            color: #007AFF;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 122, 255, 0.2);
+            border-color: #007AFF;
+        }
+
+        .action-btn.active {
+            background: #007AFF;
+            color: white;
+            border-color: #007AFF;
+        }
+
+        .voice-recorder {
+            display: none;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(0, 122, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 122, 255, 0.1);
+        }
+
+        .voice-recorder.active {
+            display: flex;
+        }
+
+        .record-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: #FF3B30;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .record-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .record-btn.recording {
+            background: #FF2D55;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-status {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .voice-timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .media-upload {
+            display: none;
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(0, 122, 255, 0.02);
+            border-radius: 12px;
+            border: 1px dashed rgba(0, 122, 255, 0.2);
+            text-align: center;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .media-upload:hover {
+            border-color: #007AFF;
+            background: rgba(0, 122, 255, 0.05);
+        }
+
+        .media-upload.active {
+            display: block;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #007AFF;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview-container {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .preview-container.active {
+            display: block;
+        }
+
+        .preview-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0, 122, 255, 0.02);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(0, 122, 255, 0.1);
+        }
+
+        .preview-icon {
+            font-size: 2rem;
+        }
+
+        .preview-info {
+            flex: 1;
+        }
+
+        .preview-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .preview-size {
+            font-size: 0.8rem;
+            color: #636366;
+        }
+
+        .remove-btn {
+            background: #FF3B30;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .suggested-tag {
+            background: rgba(0, 122, 255, 0.1);
+            color: #007AFF;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            font-size: 14px;
+        }
+
+        .suggested-tag:hover {
+            background: rgba(0, 122, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .suggested-tag.selected {
+            background: #007AFF;
+            color: white;
+            border-color: #007AFF;
+        }
+
+        .custom-tag-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .custom-tag-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            font-size: 14px;
+            background: #FFFFFF;
+        }
+
+        .custom-tag-input input:focus {
+            outline: none;
+            border-color: #007AFF;
+        }
+
+        .add-tag-btn {
+            padding: 10px 20px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .add-tag-btn:hover {
+            background: #0056CC;
+            transform: translateY(-1px);
+        }
+
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .date-input {
+            flex: 1;
+        }
+
+        .today-btn {
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            cursor: pointer;
+            color: #636366;
+            font-size: 14px;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .today-btn:hover {
+            background: rgba(0, 0, 0, 0.08);
+            border-color: rgba(0, 0, 0, 0.12);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+                padding-top: 110px;
+            }
+            
+            .top-nav {
+                width: 100%;
+                height: 90px;
+                padding: 0 16px;
+            }
+            
+            .nav-title {
+                font-size: 16px;
+                margin-bottom: 4px;
+            }
+            
+            .nav-subtitle {
+                font-size: 13px;
+            }
+            
+            .save-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .dimension-selector {
+                justify-content: center;
+            }
+            
+            .input-actions {
+                flex-direction: column;
+            }
+            
+            .voice-recorder {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 12px;
+                padding-top: 100px;
+            }
+            
+            .top-nav {
+                height: 80px;
+                padding: 0 12px;
+            }
+            
+            .save-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="nav-header">
+            <button class="back-btn" id="backBtn">←</button>
+            <div class="nav-center">
+                <h1 class="nav-title" id="pageTitle">添加记忆</h1>
+                <p class="nav-subtitle" id="pageSubtitle">记录下您的珍贵记忆</p>
+            </div>
+        </div>
+        <button class="save-btn" id="saveBtn" disabled>保存</button>
+    </div>
+
+    <div class="container">
+        <!-- 表单容器 -->
+        <div class="form-container">
+            <!-- 维度选择 -->
+            <div class="form-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🎯</span>
+                    选择记忆维度
+                </h2>
+                <div class="dimension-selector" id="dimensionSelector">
+                    <div class="dimension-option" data-dimension="growth">
+                        <span class="icon">🌱</span>
+                        <span>成长经历</span>
+                    </div>
+                    <div class="dimension-option" data-dimension="life-work">
+                        <span class="icon">💼</span>
+                        <span>生活与工作</span>
+                    </div>
+                    <div class="dimension-option" data-dimension="family">
+                        <span class="icon">👨‍👩‍👧‍👦</span>
+                        <span>家庭关系</span>
+                    </div>
+                    <div class="dimension-option" data-dimension="emotion">
+                        <span class="icon">💝</span>
+                        <span>情感体验</span>
+                    </div>
+                    <div class="dimension-option" data-dimension="insight">
+                        <span class="icon">💡</span>
+                        <span>认知感悟</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 记忆标题 -->
+            <div class="form-section">
+                <h2 class="section-title">
+                    <span class="section-icon">📝</span>
+                    记忆标题（可选）
+                </h2>
+                <div class="input-group">
+                    <input type="text" class="input-field" id="memoryTitle" placeholder="为这段记忆起个标题...">
+                </div>
+            </div>
+
+            <!-- 记忆内容 -->
+            <div class="form-section">
+                <h2 class="section-title">
+                    <span class="section-icon">💭</span>
+                    记忆内容
+                </h2>
+                <div class="input-group">
+                    <textarea class="input-field textarea-field" id="memoryContent" placeholder="记录下您想要保存的记忆内容..."></textarea>
+                </div>
+                
+                <!-- 输入方式选择 -->
+                <div class="input-actions">
+                    <button class="action-btn active" data-type="text">
+                        <span>📝</span>
+                        <span>文字输入</span>
+                    </button>
+                    <button class="action-btn" data-type="voice">
+                        <span>🎤</span>
+                        <span>语音输入</span>
+                    </button>
+                    <button class="action-btn" data-type="media">
+                        <span>📸</span>
+                        <span>添加媒体</span>
+                    </button>
+                </div>
+
+                <!-- 语音录制器 -->
+                <div class="voice-recorder" id="voiceRecorder">
+                    <button class="record-btn" id="recordBtn">🎤</button>
+                    <div class="voice-status">
+                        <div id="voiceStatus">点击开始录音</div>
+                        <div class="voice-timer" id="voiceTimer">00:00</div>
+                    </div>
+                </div>
+
+                <!-- 媒体上传 -->
+                <div class="media-upload" id="mediaUpload">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">点击上传图片或视频</div>
+                    <input type="file" class="file-input" id="mediaFile" accept="image/*,video/*" multiple>
+                </div>
+
+                <!-- 媒体预览 -->
+                <div class="preview-container" id="previewContainer">
+                    <!-- 预览项目将在这里动态生成 -->
+                </div>
+            </div>
+
+            <!-- 标签 -->
+            <div class="form-section">
+                <h2 class="section-title">
+                    <span class="section-icon">🏷️</span>
+                    添加标签
+                </h2>
+                <div class="input-group">
+                    <label class="input-label">推荐标签</label>
+                    <div class="tags-container" id="suggestedTags">
+                        <button class="suggested-tag" data-tag="第一次">#第一次</button>
+                        <button class="suggested-tag" data-tag="重要时刻">#重要时刻</button>
+                        <button class="suggested-tag" data-tag="难忘">#难忘</button>
+                        <button class="suggested-tag" data-tag="感动">#感动</button>
+                        <button class="suggested-tag" data-tag="成长">#成长</button>
+                        <button class="suggested-tag" data-tag="学习">#学习</button>
+                        <button class="suggested-tag" data-tag="工作">#工作</button>
+                        <button class="suggested-tag" data-tag="家庭">#家庭</button>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">自定义标签</label>
+                    <div class="custom-tag-input">
+                        <input type="text" id="customTagInput" placeholder="输入自定义标签...">
+                        <button class="add-tag-btn" id="addTagBtn">添加</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日期选择 -->
+            <div class="form-section">
+                <h2 class="section-title">
+                    <span class="section-icon">📅</span>
+                    选择日期
+                </h2>
+                <div class="input-group">
+                    <div class="date-picker">
+                        <input type="date" class="input-field date-input" id="memoryDate">
+                        <button class="today-btn" id="todayBtn">今天</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const backBtn = document.getElementById('backBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const dimensionSelector = document.getElementById('dimensionSelector');
+            const memoryTitle = document.getElementById('memoryTitle');
+            const memoryContent = document.getElementById('memoryContent');
+            const actionBtns = document.querySelectorAll('.action-btn');
+            const voiceRecorder = document.getElementById('voiceRecorder');
+            const recordBtn = document.getElementById('recordBtn');
+            const voiceStatus = document.getElementById('voiceStatus');
+            const voiceTimer = document.getElementById('voiceTimer');
+            const mediaUpload = document.getElementById('mediaUpload');
+            const mediaFile = document.getElementById('mediaFile');
+            const previewContainer = document.getElementById('previewContainer');
+            const suggestedTags = document.querySelectorAll('.suggested-tag');
+            const customTagInput = document.getElementById('customTagInput');
+            const addTagBtn = document.getElementById('addTagBtn');
+            const memoryDate = document.getElementById('memoryDate');
+            const todayBtn = document.getElementById('todayBtn');
+            const pageTitle = document.getElementById('pageTitle');
+            const pageSubtitle = document.getElementById('pageSubtitle');
+
+            // 获取URL参数中的维度信息
+            const urlParams = new URLSearchParams(window.location.search);
+            const defaultDimension = urlParams.get('dimension') || 'growth';
+            const isPrivate = urlParams.get('type') === 'private'; // 获取私密记忆参数
+            const isEdit = urlParams.get('edit') === 'true'; // 获取编辑模式参数
+            const editMemoryId = urlParams.get('id'); // 获取编辑的记忆ID
+
+            // 设置页面标题和副标题
+            if (isPrivate) {
+                pageTitle.textContent = isEdit ? '编辑私密记忆' : '添加私密记忆';
+                pageSubtitle.textContent = isEdit ? '修改您的私密记忆' : '记录下您的私密记忆';
+            } else {
+                pageTitle.textContent = isEdit ? '编辑记忆' : '添加记忆';
+                pageSubtitle.textContent = isEdit ? '修改您的记忆' : '记录下您的珍贵记忆';
+            }
+
+            // 设置默认维度
+            setSelectedDimension(defaultDimension);
+
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            memoryDate.value = today;
+
+            // 如果是编辑模式，加载现有记忆数据
+            if (isEdit && editMemoryId) {
+                loadExistingMemory(editMemoryId);
+            }
+
+            // 返回按钮事件
+            backBtn.addEventListener('click', function() {
+                // 根据页面类型返回不同的页面
+                if (isPrivate) {
+                    // 私密记忆页面返回到记忆保险箱
+                    window.location.href = 'memory-safe.html';
+                } else {
+                    // 主线记忆页面返回到记忆列表
+                    window.location.href = `memory-list.html?dimension=${defaultDimension}`;
+                }
+            });
+
+            // 维度选择事件
+            dimensionSelector.addEventListener('click', function(e) {
+                if (e.target.closest('.dimension-option')) {
+                    const option = e.target.closest('.dimension-option');
+                    setSelectedDimension(option.dataset.dimension);
+                }
+            });
+
+            // 输入方式切换
+            actionBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除所有active状态
+                    actionBtns.forEach(b => b.classList.remove('active'));
+                    // 添加当前active状态
+                    this.classList.add('active');
+                    
+                    const type = this.dataset.type;
+                    switch(type) {
+                        case 'text':
+                            voiceRecorder.classList.remove('active');
+                            mediaUpload.classList.remove('active');
+                            break;
+                        case 'voice':
+                            voiceRecorder.classList.add('active');
+                            mediaUpload.classList.remove('active');
+                            break;
+                        case 'media':
+                            voiceRecorder.classList.remove('active');
+                            mediaUpload.classList.add('active');
+                            break;
+                    }
+                });
+            });
+
+            // 语音录制功能
+            let isRecording = false;
+            let recordingTimer = null;
+            let recordingStartTime = null;
+
+            recordBtn.addEventListener('click', function() {
+                if (!isRecording) {
+                    startRecording();
+                } else {
+                    stopRecording();
+                }
+            });
+
+            function startRecording() {
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                recordBtn.textContent = '⏹️';
+                voiceStatus.textContent = '正在录音...';
+                recordingStartTime = Date.now();
+                
+                // 开始计时
+                recordingTimer = setInterval(updateTimer, 1000);
+                
+                // 这里可以调用实际的录音API
+                console.log('开始录音');
+            }
+
+            function stopRecording() {
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.textContent = '🎤';
+                voiceStatus.textContent = '录音完成';
+                
+                // 停止计时
+                if (recordingTimer) {
+                    clearInterval(recordingTimer);
+                    recordingTimer = null;
+                }
+                
+                // 这里可以调用实际的停止录音API
+                console.log('停止录音');
+            }
+
+            function updateTimer() {
+                const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                voiceTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            // 媒体上传功能
+            mediaUpload.addEventListener('click', function() {
+                mediaFile.click();
+            });
+
+            mediaFile.addEventListener('change', function(e) {
+                const files = Array.from(e.target.files);
+                displayMediaPreview(files);
+            });
+
+            function displayMediaPreview(files) {
+                previewContainer.innerHTML = '';
+                previewContainer.classList.add('active');
+
+                files.forEach(file => {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item';
+                    
+                    const icon = file.type.startsWith('image/') ? '🖼️' : '🎥';
+                    
+                    previewItem.innerHTML = `
+                        <div class="preview-icon">${icon}</div>
+                        <div class="preview-info">
+                            <div class="preview-name">${file.name}</div>
+                            <div class="preview-size">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                        </div>
+                        <button class="remove-btn" onclick="this.parentElement.remove()">删除</button>
+                    `;
+                    
+                    previewContainer.appendChild(previewItem);
+                });
+            }
+
+            // 标签功能
+            let selectedTags = new Set();
+
+            suggestedTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    const tagText = this.dataset.tag;
+                    if (this.classList.contains('selected')) {
+                        this.classList.remove('selected');
+                        selectedTags.delete(tagText);
+                    } else {
+                        this.classList.add('selected');
+                        selectedTags.add(tagText);
+                    }
+                    updateSaveButton();
+                });
+            });
+
+            addTagBtn.addEventListener('click', function() {
+                const tagText = customTagInput.value.trim();
+                if (tagText && !selectedTags.has(tagText)) {
+                    selectedTags.add(tagText);
+                    customTagInput.value = '';
+                    updateSaveButton();
+                    
+                    // 创建新的标签元素
+                    const newTag = document.createElement('button');
+                    newTag.className = 'suggested-tag selected';
+                    newTag.textContent = `#${tagText}`;
+                    newTag.dataset.tag = tagText;
+                    newTag.addEventListener('click', function() {
+                        this.classList.remove('selected');
+                        selectedTags.delete(tagText);
+                        updateSaveButton();
+                    });
+                    
+                    document.getElementById('suggestedTags').appendChild(newTag);
+                }
+            });
+
+            // 今天按钮
+            todayBtn.addEventListener('click', function() {
+                memoryDate.value = today;
+            });
+
+            // 表单验证和保存按钮状态
+            function updateSaveButton() {
+                const hasContent = memoryContent.value.trim().length > 0;
+                const hasDimension = document.querySelector('.dimension-option.selected') !== null;
+                
+                saveBtn.disabled = !(hasContent && hasDimension);
+            }
+
+            // 监听输入变化
+            memoryContent.addEventListener('input', updateSaveButton);
+            memoryTitle.addEventListener('input', updateSaveButton);
+
+            // 保存按钮事件
+            saveBtn.addEventListener('click', function() {
+                const selectedDimension = document.querySelector('.dimension-option.selected').dataset.dimension;
+                const title = memoryTitle.value.trim();
+                const content = memoryContent.value.trim();
+                const date = memoryDate.value;
+                
+                const memoryData = {
+                    id: isEdit ? editMemoryId : generateId(),
+                    dimension: selectedDimension,
+                    title: title || null,
+                    content: content,
+                    date: date,
+                    tags: Array.from(selectedTags),
+                    type: getSelectedInputType(),
+                    timestamp: new Date().toISOString(),
+                    createdAt: isEdit ? new Date().toISOString() : new Date().toISOString(),
+                    savedAt: new Date().toISOString()
+                };
+                
+                if (isPrivate) {
+                    // 保存私密记忆
+                    if (isEdit) {
+                        updatePrivateMemory(memoryData);
+                    } else {
+                        savePrivateMemory(memoryData);
+                    }
+                } else {
+                    // 保存主线记忆
+                    if (isEdit) {
+                        updateMainlineMemory(memoryData);
+                    } else {
+                        saveMainlineMemory(memoryData);
+                    }
+                }
+            });
+
+            // 生成唯一ID
+            function generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+
+            // 保存私密记忆
+            function savePrivateMemory(memoryData) {
+                // 添加私密标记
+                memoryData.privacy = 'high';
+                memoryData.isPrivate = true;
+                
+                // 获取现有的私密记忆
+                const privateMemories = JSON.parse(localStorage.getItem('privateMemories') || '[]');
+                privateMemories.push(memoryData);
+                
+                // 保存到localStorage
+                localStorage.setItem('privateMemories', JSON.stringify(privateMemories));
+                localStorage.setItem('hasMemories', 'true');
+                
+                console.log('私密记忆保存成功:', memoryData);
+                
+                // 显示成功提示并返回保险箱
+                alert('私密记忆保存成功！');
+                window.location.href = 'memory-safe.html?newMemory=' + memoryData.id;
+            }
+
+            // 更新私密记忆
+            function updatePrivateMemory(memoryData) {
+                // 添加私密标记
+                memoryData.privacy = 'high';
+                memoryData.isPrivate = true;
+                
+                // 获取现有的私密记忆
+                const privateMemories = JSON.parse(localStorage.getItem('privateMemories') || '[]');
+                const memoryIndex = privateMemories.findIndex(m => m.id === memoryData.id);
+                
+                if (memoryIndex !== -1) {
+                    // 保持原有的创建时间
+                    memoryData.createdAt = privateMemories[memoryIndex].createdAt;
+                    // 更新记忆
+                    privateMemories[memoryIndex] = memoryData;
+                    
+                    // 保存到localStorage
+                    localStorage.setItem('privateMemories', JSON.stringify(privateMemories));
+                    
+                    console.log('私密记忆更新成功:', memoryData);
+                    
+                    // 显示成功提示并返回保险箱
+                    alert('私密记忆更新成功！');
+                    window.location.href = 'memory-safe.html?newMemory=' + memoryData.id;
+                } else {
+                    alert('未找到要更新的记忆！');
+                }
+            }
+
+            // 保存主线记忆
+            function saveMainlineMemory(memoryData) {
+                console.log('主线记忆保存成功:', memoryData);
+                
+                // 这里可以调用API保存数据
+                // 保存成功后跳转
+                alert('记忆保存成功！');
+                window.location.href = `memory-list.html?dimension=${memoryData.dimension}`;
+            }
+
+            // 更新主线记忆
+            function updateMainlineMemory(memoryData) {
+                console.log('主线记忆更新成功:', memoryData);
+                
+                // 这里可以调用API更新数据
+                // 更新成功后跳转
+                alert('记忆更新成功！');
+                window.location.href = `memory-list.html?dimension=${memoryData.dimension}`;
+            }
+
+            function getSelectedInputType() {
+                const activeBtn = document.querySelector('.action-btn.active');
+                return activeBtn ? activeBtn.dataset.type : 'text';
+            }
+
+            function setSelectedDimension(dimension) {
+                // 移除所有选中状态
+                document.querySelectorAll('.dimension-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // 设置指定维度为选中状态
+                const targetOption = document.querySelector(`[data-dimension="${dimension}"]`);
+                if (targetOption) {
+                    targetOption.classList.add('selected');
+                }
+                
+                updateSaveButton();
+            }
+
+            // 编辑模式下加载现有记忆数据
+            function loadExistingMemory(memoryId) {
+                const privateMemories = JSON.parse(localStorage.getItem('privateMemories') || '[]');
+                const mainlineMemories = JSON.parse(localStorage.getItem('mainlineMemories') || '[]');
+
+                let memoryToLoad = null;
+
+                if (isPrivate) {
+                    memoryToLoad = privateMemories.find(mem => mem.id === memoryId);
+                } else {
+                    memoryToLoad = mainlineMemories.find(mem => mem.id === memoryId);
+                }
+
+                if (memoryToLoad) {
+                    setSelectedDimension(memoryToLoad.dimension);
+                    memoryTitle.value = memoryToLoad.title || '';
+                    memoryContent.value = memoryToLoad.content;
+                    memoryDate.value = memoryToLoad.date;
+                    selectedTags = new Set(memoryToLoad.tags);
+
+                    // 更新推荐标签的选中状态
+                    document.querySelectorAll('.suggested-tag').forEach(tag => {
+                        if (selectedTags.has(tag.dataset.tag)) {
+                            tag.classList.add('selected');
+                        }
+                    });
+
+                    // 更新自定义标签的选中状态
+                    const customTagInput = document.getElementById('customTagInput');
+                    if (customTagInput) {
+                        customTagInput.value = ''; // 清空自定义输入框
+                        document.getElementById('addTagBtn').disabled = true; // 禁用添加按钮
+                    }
+
+                    // 更新媒体预览
+                    if (memoryToLoad.type === 'voice') {
+                        voiceRecorder.classList.add('active');
+                        recordBtn.textContent = '⏹️';
+                        isRecording = false; // 确保不是录音状态
+                        updateTimer(); // 更新计时器
+                    } else if (memoryToLoad.type === 'media') {
+                        mediaUpload.classList.add('active');
+                        // 模拟文件对象，以便预览
+                        const files = memoryToLoad.mediaUrls.map(url => {
+                            const file = new File([], url.split('/').pop(), { type: url.split('.').pop() });
+                            file.url = url; // 添加一个url属性
+                            return file;
+                        });
+                        displayMediaPreview(files);
+                    } else {
+                        // 默认文字输入
+                        voiceRecorder.classList.remove('active');
+                        mediaUpload.classList.remove('active');
+                    }
+
+                    // 更新输入方式按钮的active状态
+                    actionBtns.forEach(btn => {
+                        if (btn.dataset.type === memoryToLoad.type) {
+                            btn.classList.add('active');
+                        }
+                    });
+
+                    updateSaveButton(); // 确保保存按钮状态正确
+                } else {
+                    console.error('未找到记忆:', memoryId);
+                    // 如果记忆不存在，可以跳转到列表或提示用户
+                    alert('未找到记忆，请检查URL。');
+                    window.location.href = isPrivate ? 'memory-safe.html' : `memory-list.html?dimension=${defaultDimension}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

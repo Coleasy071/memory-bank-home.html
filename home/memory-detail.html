@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记忆详情 - 主线记忆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #FFFFFF;
+            min-height: 100vh;
+            color: #333;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 430px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 120px;
+        }
+
+        /* 固定顶部导航栏 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 430px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .nav-header {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 6px;
+        }
+
+        .nav-subtitle {
+            font-size: 14px;
+            color: #636366;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #007AFF;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 顶部操作按钮 */
+        .top-action-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #007AFF;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .top-action-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        .top-action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .top-action-btn.danger {
+            color: #FF3B30;
+        }
+
+        .top-action-btn.danger:hover {
+            background: rgba(255, 59, 48, 0.1);
+        }
+
+        /* 分享下拉菜单 */
+        .share-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 8px;
+            min-width: 160px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .share-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .share-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 200ms ease;
+            color: #1C1C1E;
+            font-size: 14px;
+        }
+
+        .share-dropdown-item:hover {
+            background: rgba(0, 122, 255, 0.05);
+        }
+
+        .share-dropdown-icon {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+
+        .dimension-info h1 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .dimension-info p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: 2px solid #e0e6ff;
+            background: #f8f9ff;
+            color: #667eea;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background: #e0e6ff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.danger {
+            border-color: #ff4757;
+            background: #fff5f5;
+            color: #ff4757;
+        }
+
+        .action-btn.danger:hover {
+            background: #ff4757;
+            color: white;
+        }
+
+        .memory-content {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .memory-header {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .memory-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .memory-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .memory-date {
+            background: #f8f9ff;
+            color: #007AFF;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+        }
+
+        .memory-source {
+            background: #fff3cd;
+            color: #856404;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border: 1px solid #ffeaa7;
+        }
+
+        .memory-type {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .type-icon {
+            font-size: 1.2rem;
+        }
+
+        .memory-body {
+            margin-bottom: 25px;
+        }
+
+        .memory-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .memory-media {
+            margin-bottom: 20px;
+        }
+
+        .media-item {
+            margin-bottom: 15px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .media-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .media-item video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .audio-player {
+            width: 100%;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 15px;
+            border: 2px solid #e0e6ff;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #667eea;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .audio-info {
+            flex: 1;
+        }
+
+        .audio-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .audio-duration {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .audio-progress {
+            width: 100%;
+            height: 6px;
+            background: #e0e6ff;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .audio-progress-fill {
+            height: 100%;
+            background: #667eea;
+            border-radius: 3px;
+            transition: width 0.1s ease;
+        }
+
+        .memory-tags {
+            margin-bottom: 25px;
+        }
+
+        .tags-title {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            background: #f8f9ff;
+            color: #007AFF;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+        }
+
+
+
+
+
+        .delete-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 16px;
+        }
+
+        .modal-message {
+            color: #636366;
+            margin-bottom: 32px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 0, 0, 0.05);
+            color: #636366;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.08);
+            border-color: rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-danger {
+            background: #FF3B30;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #FF2D55;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 消息提示 */
+        .message-toast {
+            position: fixed;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .message-toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .message-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .message-icon {
+            font-size: 16px;
+        }
+
+        .message-text {
+            font-weight: 500;
+        }
+
+
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+                padding-top: 110px;
+            }
+            
+            .top-nav {
+                width: 100%;
+                height: 90px;
+                padding: 0 16px;
+            }
+            
+            .nav-title {
+                font-size: 16px;
+                margin-bottom: 4px;
+            }
+            
+            .nav-subtitle {
+                font-size: 13px;
+            }
+            
+            .nav-right {
+                gap: 6px;
+            }
+            
+            .top-action-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+                padding: 10px;
+            }
+            
+            .share-dropdown {
+                min-width: 140px;
+                right: -8px;
+            }
+            
+            .memory-content {
+                padding: 20px;
+            }
+            
+            .memory-title {
+                font-size: 1.5rem;
+            }
+            
+            .memory-meta {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .message-toast {
+                top: 110px;
+                left: 16px;
+                right: 16px;
+                transform: none;
+                width: auto;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 12px;
+                padding-top: 100px;
+            }
+            
+            .top-nav {
+                height: 80px;
+                padding: 0 12px;
+            }
+            
+            .nav-title {
+                font-size: 15px;
+            }
+            
+            .nav-subtitle {
+                font-size: 12px;
+            }
+            
+            .nav-right {
+                gap: 4px;
+            }
+            
+            .top-action-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+                padding: 8px;
+            }
+            
+            .share-dropdown {
+                min-width: 120px;
+                right: -12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="nav-header">
+            <button class="back-btn" id="backBtn">←</button>
+        </div>
+        <div class="nav-center">
+            <h1 class="nav-title">记忆详情</h1>
+            <p class="nav-subtitle">查看详细记忆内容</p>
+        </div>
+        <div class="nav-right">
+            <button class="top-action-btn" id="editBtn">✏️</button>
+            <button class="top-action-btn" id="shareBtn">
+                📤
+                <div class="share-dropdown" id="shareDropdown">
+                    <div class="share-dropdown-item" data-platform="wechat">
+                        <span class="share-dropdown-icon">💬</span>
+                        <span>微信</span>
+                    </div>
+                    <div class="share-dropdown-item" data-platform="weibo">
+                        <span class="share-dropdown-icon">📱</span>
+                        <span>微博</span>
+                    </div>
+                    <div class="share-dropdown-item" data-platform="qq">
+                        <span class="share-dropdown-icon">🐧</span>
+                        <span>QQ</span>
+                    </div>
+                    <div class="share-dropdown-item" data-platform="copy">
+                        <span class="share-dropdown-icon">📋</span>
+                        <span>复制链接</span>
+                    </div>
+                </div>
+            </button>
+            <button class="top-action-btn danger" id="deleteBtn">🗑️</button>
+        </div>
+    </div>
+    <div class="container">
+        <!-- 记忆内容 -->
+        <div class="memory-content">
+            <div class="memory-header">
+                <h1 class="memory-title" id="memoryTitle">儿子上小学的第一天</h1>
+                <div class="memory-meta">
+                    <div class="memory-date" id="memoryDate">1998年9月1日</div>
+                    <div class="memory-type">
+                        <span class="type-icon" id="typeIcon">📝</span>
+                        <span id="typeText">文字记忆</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="memory-body">
+                <div class="memory-text" id="memoryText">
+                    今天儿子背着新书包去上学，他蹦蹦跳跳的样子让我想起自己小时候。看着他走进校门，我的心情很复杂，既为他高兴，又有些舍不得。孩子长大了，要开始自己的人生旅程了。
+                    
+                    记得我小时候第一天上学，也是这样的心情。那时候妈妈牵着我的手，一直送到校门口，还不停地叮嘱我要听老师的话，要好好学习。现在轮到我送孩子上学了，这种传承的感觉真的很奇妙。
+                    
+                    儿子今天穿得很整齐，新书包里装满了新文具，还有妈妈给他准备的小零食。看着他兴奋的样子，我知道他已经准备好了迎接新的挑战。作为父亲，我为他感到骄傲。
+                </div>
+
+                <!-- 媒体内容 -->
+                <div class="memory-media" id="memoryMedia">
+                    <!-- 图片示例 -->
+                    <div class="media-item">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjRjBGMEYwIi8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTUwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPui0p+WQjuekuuS+i+WbvueJhzwvdGV4dD4KPC9zdmc+" alt="记忆图片">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 标签 -->
+            <div class="memory-tags">
+                <div class="tags-title">标签</div>
+                <div class="tags-container" id="tagsContainer">
+                    <span class="tag">#孩子教育</span>
+                    <span class="tag">#成长</span>
+                    <span class="tag">#第一次</span>
+                    <span class="tag">#父亲</span>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="delete-modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-icon">⚠️</div>
+            <h3 class="modal-title">确认删除</h3>
+            <p class="modal-message">
+                删除后这段记忆将无法恢复，确定要删除吗？
+            </p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelDelete">取消</button>
+                <button class="btn btn-danger" id="confirmDelete">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息提示 -->
+    <div class="message-toast" id="messageToast">
+        <div class="message-content">
+            <span class="message-icon" id="messageIcon">✅</span>
+            <span class="message-text" id="messageText">操作成功</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const backBtn = document.getElementById('backBtn');
+            const editBtn = document.getElementById('editBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            const deleteBtn = document.getElementById('deleteBtn');
+            const shareSection = document.getElementById('shareSection');
+            const deleteModal = document.getElementById('deleteModal');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const confirmDelete = document.getElementById('confirmDelete');
+            const shareOptions = document.querySelectorAll('.share-option');
+
+            // 获取URL参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const memoryId = urlParams.get('id');
+            const dimension = urlParams.get('dimension') || 'growth';
+
+            // 调试信息：显示当前URL参数
+            console.log('页面加载完成');
+            console.log('当前URL:', window.location.href);
+            console.log('记忆ID:', memoryId);
+            console.log('维度参数:', dimension);
+            console.log('最终使用的维度:', dimension);
+
+            // 设置维度信息
+            const dimensionConfig = {
+                'growth': { title: '成长经历', icon: '🌱' },
+                'life-work': { title: '生活与工作', icon: '💼' },
+                'family': { title: '家庭关系', icon: '👨‍👩‍👧‍👦' },
+                'emotion': { title: '情感体验', icon: '💝' },
+                'insight': { title: '认知感悟', icon: '💡' }
+            };
+
+            const config = dimensionConfig[dimension];
+            if (config) {
+                // 更新页面标题显示当前维度
+                document.querySelector('.nav-title').textContent = config.title;
+                document.querySelector('.nav-subtitle').textContent = `查看${config.title}的详细内容`;
+                console.log('维度配置加载成功:', config.title);
+            } else {
+                console.warn('未找到维度配置，使用默认值');
+            }
+
+            // 在页面中添加维度信息显示（用于调试）
+            const dimensionInfo = document.createElement('div');
+            dimensionInfo.style.cssText = 'position: fixed; top: 140px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; z-index: 1000;';
+            dimensionInfo.textContent = `当前维度: ${config ? config.title : '未知'} (${dimension})`;
+            document.body.appendChild(dimensionInfo);
+
+            // 3秒后隐藏调试信息
+            setTimeout(() => {
+                dimensionInfo.style.opacity = '0';
+                dimensionInfo.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => {
+                    document.body.removeChild(dimensionInfo);
+                }, 500);
+            }, 3000);
+
+            // 加载记忆数据（这里应该从API获取，现在使用模拟数据）
+            loadMemoryData(memoryId);
+
+            // 返回按钮事件
+            backBtn.addEventListener('click', function() {
+                // 确保有维度参数，如果没有则默认为成长经历
+                const targetDimension = dimension || 'growth';
+                const targetUrl = `memory-list.html?dimension=${targetDimension}`;
+                
+                console.log('返回按钮点击，目标URL:', targetUrl);
+                console.log('当前维度:', dimension);
+                console.log('目标维度:', targetDimension);
+                
+                // 跳转回对应维度的记忆列表页面
+                window.location.href = targetUrl;
+            });
+
+            // 编辑按钮事件
+            editBtn.addEventListener('click', function() {
+                // 确保有维度参数，如果没有则默认为成长经历
+                const targetDimension = dimension || 'growth';
+                const editUrl = `add-memory.html?edit=true&id=${memoryId}&dimension=${targetDimension}`;
+                
+                console.log('编辑按钮点击，目标URL:', editUrl);
+                console.log('当前维度:', dimension);
+                console.log('目标维度:', targetDimension);
+                
+                // 跳转到编辑页面，并传递正确的参数
+                window.location.href = editUrl;
+            });
+
+            // 分享按钮事件
+            shareBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const shareDropdown = document.getElementById('shareDropdown');
+                shareDropdown.classList.toggle('show');
+            });
+
+            // 点击其他地方关闭分享下拉菜单
+            document.addEventListener('click', function(e) {
+                const shareDropdown = document.getElementById('shareDropdown');
+                const shareBtn = document.getElementById('shareBtn');
+                
+                if (!shareBtn.contains(e.target) && !shareDropdown.contains(e.target)) {
+                    shareDropdown.classList.remove('show');
+                }
+            });
+
+            // 分享选项事件
+            const shareDropdownItems = document.querySelectorAll('.share-dropdown-item');
+            shareDropdownItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const platform = this.dataset.platform;
+                    handleShare(platform, memoryId);
+                    
+                    // 关闭下拉菜单
+                    document.getElementById('shareDropdown').classList.remove('show');
+                });
+            });
+
+            // 删除按钮事件
+            deleteBtn.addEventListener('click', function() {
+                deleteModal.style.display = 'flex';
+                // 添加淡入动画
+                deleteModal.style.opacity = '0';
+                setTimeout(() => {
+                    deleteModal.style.transition = 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)';
+                    deleteModal.style.opacity = '1';
+                }, 10);
+            });
+
+            // 取消删除
+            cancelDelete.addEventListener('click', function() {
+                // 添加淡出动画
+                deleteModal.style.transition = 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)';
+                deleteModal.style.opacity = '0';
+                setTimeout(() => {
+                    deleteModal.style.display = 'none';
+                }, 300);
+            });
+
+            // 确认删除
+            confirmDelete.addEventListener('click', function() {
+                // 显示加载状态
+                const originalText = this.textContent;
+                this.textContent = '删除中...';
+                this.disabled = true;
+                
+                // 模拟API调用
+                setTimeout(() => {
+                    try {
+                        // 这里应该调用API删除记忆
+                        console.log('删除记忆:', memoryId);
+                        
+                        // 显示成功消息
+                        showSuccessMessage('记忆删除成功！');
+                        
+                        // 确保有维度参数，如果没有则默认为成长经历
+                        const targetDimension = dimension || 'growth';
+                        const targetUrl = `memory-list.html?dimension=${targetDimension}`;
+                        
+                        console.log('删除成功后，目标URL:', targetUrl);
+                        console.log('当前维度:', dimension);
+                        console.log('目标维度:', targetDimension);
+                        
+                        // 延迟跳转，让用户看到成功消息
+                        setTimeout(() => {
+                            window.location.href = targetUrl;
+                        }, 1500);
+                        
+                    } catch (error) {
+                        console.error('删除失败:', error);
+                        showErrorMessage('删除失败，请重试');
+                        
+                        // 恢复按钮状态
+                        this.textContent = originalText;
+                        this.disabled = false;
+                    }
+                }, 1000);
+            });
+
+            // 点击模态框外部关闭
+            deleteModal.addEventListener('click', function(e) {
+                if (e.target === deleteModal) {
+                    deleteModal.style.display = 'none';
+                }
+            });
+
+            // 加载记忆数据
+            function loadMemoryData(memoryId) {
+                // 这里应该从API获取数据，现在使用模拟数据
+                const mockData = {
+                    id: memoryId,
+                    title: '儿子上小学的第一天',
+                    content: '今天儿子背着新书包去上学，他蹦蹦跳跳的样子让我想起自己小时候。看着他走进校门，我的心情很复杂，既为他高兴，又有些舍不得。孩子长大了，要开始自己的人生旅程了。\n\n记得我小时候第一天上学，也是这样的心情。那时候妈妈牵着我的手，一直送到校门口，还不停地叮嘱我要听老师的话，要好好学习。现在轮到我送孩子上学了，这种传承的感觉真的很奇妙。\n\n儿子今天穿得很整齐，新书包里装满了新文具，还有妈妈给他准备的小零食。看着他兴奋的样子，我知道他已经准备好了迎接新的挑战。作为父亲，我为他感到骄傲。',
+                    date: '1998年9月1日',
+                    type: 'text',
+                    tags: ['孩子教育', '成长', '第一次', '父亲'],
+                    source: 'manual', // manual: 主动添加, fragment: 碎片记忆
+                    media: [
+                        {
+                            type: 'image',
+                            url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjRjBGMEYwIi8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTUwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPui0p+WQjuekuuS+i+WbvueJhzwvdGV4dD4KPC9zdmc+',
+                            alt: '记忆图片'
+                        }
+                    ]
+                };
+
+                // 填充页面数据
+                document.getElementById('memoryTitle').textContent = mockData.title;
+                document.getElementById('memoryDate').textContent = mockData.date;
+                document.getElementById('memoryText').textContent = mockData.content;
+
+                // 设置类型图标和文本
+                const typeConfig = {
+                    'text': { icon: '📝', text: '文字记忆' },
+                    'voice': { icon: '🎤', text: '语音记忆' },
+                    'image': { icon: '🖼️', text: '图片记忆' },
+                    'video': { icon: '🎥', text: '视频记忆' }
+                };
+
+                const typeInfo = typeConfig[mockData.type] || typeConfig.text;
+                document.getElementById('typeIcon').textContent = typeInfo.icon;
+                document.getElementById('typeText').textContent = typeInfo.text;
+
+                // 显示来源标记（如果是碎片记忆）
+                if (mockData.source === 'fragment') {
+                    const sourceElement = document.createElement('div');
+                    sourceElement.className = 'memory-source';
+                    sourceElement.textContent = '碎片';
+                    document.querySelector('.memory-meta').appendChild(sourceElement);
+                }
+
+                // 渲染标签
+                const tagsContainer = document.getElementById('tagsContainer');
+                tagsContainer.innerHTML = '';
+                mockData.tags.forEach(tag => {
+                    const tagElement = document.createElement('span');
+                    tagElement.className = 'tag';
+                    tagElement.textContent = `#${tag}`;
+                    tagsContainer.appendChild(tagElement);
+                });
+
+                // 渲染媒体内容
+                renderMedia(mockData.media);
+            }
+
+            // 渲染媒体内容
+            function renderMedia(mediaArray) {
+                const mediaContainer = document.getElementById('memoryMedia');
+                
+                if (!mediaArray || mediaArray.length === 0) {
+                    mediaContainer.style.display = 'none';
+                    return;
+                }
+
+                mediaContainer.innerHTML = '';
+                mediaArray.forEach(media => {
+                    const mediaElement = document.createElement('div');
+                    mediaElement.className = 'media-item';
+
+                    if (media.type === 'image') {
+                        const img = document.createElement('img');
+                        img.src = media.url;
+                        img.alt = media.alt || '记忆图片';
+                        mediaElement.appendChild(img);
+                    } else if (media.type === 'video') {
+                        const video = document.createElement('video');
+                        video.src = media.url;
+                        video.controls = true;
+                        mediaElement.appendChild(video);
+                    } else if (media.type === 'audio') {
+                        const audioPlayer = document.createElement('div');
+                        audioPlayer.className = 'audio-player';
+                        audioPlayer.innerHTML = `
+                            <div class="audio-controls">
+                                <button class="play-btn">▶️</button>
+                                <div class="audio-info">
+                                    <div class="audio-title">语音记忆</div>
+                                    <div class="audio-duration">00:00</div>
+                                </div>
+                            </div>
+                            <div class="audio-progress">
+                                <div class="audio-progress-fill" style="width: 0%"></div>
+                            </div>
+                        `;
+                        mediaElement.appendChild(audioPlayer);
+                    }
+
+                    mediaContainer.appendChild(mediaElement);
+                });
+            }
+
+            // 处理分享
+            function handleShare(platform, memoryId) {
+                const shareUrl = `${window.location.origin}/memory-detail.html?id=${memoryId}`;
+                const shareTitle = document.getElementById('memoryTitle').textContent;
+                const shareText = document.getElementById('memoryText').textContent.substring(0, 100) + '...';
+
+                try {
+                    switch (platform) {
+                        case 'wechat':
+                            showSuccessMessage('请使用微信扫一扫分享');
+                            break;
+                        case 'weibo':
+                            const weiboUrl = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareTitle)}`;
+                            window.open(weiboUrl, '_blank');
+                            showSuccessMessage('已打开微博分享页面');
+                            break;
+                        case 'qq':
+                            const qqUrl = `https://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareTitle)}&desc=${encodeURIComponent(shareText)}`;
+                            window.open(qqUrl, '_blank');
+                            showSuccessMessage('已打开QQ分享页面');
+                            break;
+                        case 'copy':
+                            navigator.clipboard.writeText(shareUrl).then(() => {
+                                showSuccessMessage('链接已复制到剪贴板');
+                            }).catch(() => {
+                                // 降级方案
+                                const textArea = document.createElement('textarea');
+                                textArea.value = shareUrl;
+                                document.body.appendChild(textArea);
+                                textArea.select();
+                                document.execCommand('copy');
+                                document.body.removeChild(textArea);
+                                showSuccessMessage('链接已复制到剪贴板');
+                            });
+                            break;
+                        default:
+                            showErrorMessage('不支持的分享平台');
+                            return;
+                    }
+
+                } catch (error) {
+                    console.error('分享失败:', error);
+                    showErrorMessage('分享失败，请重试');
+                }
+            }
+
+            // 显示成功消息
+            function showSuccessMessage(message) {
+                const messageToast = document.getElementById('messageToast');
+                const messageIcon = document.getElementById('messageIcon');
+                const messageText = document.getElementById('messageText');
+                
+                messageIcon.textContent = '✅';
+                messageText.textContent = message;
+                
+                messageToast.classList.add('show');
+                
+                setTimeout(() => {
+                    messageToast.classList.remove('show');
+                }, 3000);
+            }
+
+            // 显示错误消息
+            function showErrorMessage(message) {
+                const messageToast = document.getElementById('messageToast');
+                const messageIcon = document.getElementById('messageIcon');
+                const messageText = document.getElementById('messageText');
+                
+                messageIcon.textContent = '❌';
+                messageText.textContent = message;
+                
+                messageToast.classList.add('show');
+                
+                setTimeout(() => {
+                    messageToast.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

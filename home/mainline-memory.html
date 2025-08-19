@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>主线记忆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', 'Arial', sans-serif;
+            background: #FFFFFF;
+            min-height: 100vh;
+            color: #1C1C1E;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            padding: 24px;
+            padding-top: 120px;
+            padding-bottom: 100px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            color: #1C1C1E;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            color: #1C1C1E;
+        }
+
+        .header p {
+            font-size: 17px;
+            line-height: 1.4;
+            color: #48484A;
+            font-weight: 400;
+        }
+
+        .dimensions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .dimension-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .dimension-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .dimension-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .dimension-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #007AFF, #5856D6);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-right: 20px;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .card-info {
+            flex: 1;
+        }
+
+        .card-info h3 {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            color: #1C1C1E;
+        }
+
+        .card-info p {
+            font-size: 15px;
+            color: #636366;
+            margin-bottom: 16px;
+        }
+
+        .progress-section {
+            margin-bottom: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #E5E5EA;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #007AFF, #5856D6);
+            border-radius: 4px;
+            transition: width 500ms ease-out;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #8E8E93;
+            text-align: right;
+        }
+
+        .memory-count {
+            font-size: 15px;
+            color: #636366;
+            font-weight: 500;
+        }
+
+        .add-memory-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+
+        .add-memory-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .add-memory-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 320px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal h3 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #1C1C1E;
+        }
+
+        .dimension-options {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .dimension-option {
+            padding: 16px;
+            border: 2px solid #E5E5EA;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 200ms ease;
+            font-size: 17px;
+            font-weight: 500;
+            color: #48484A;
+        }
+
+        .dimension-option:hover {
+            border-color: #007AFF;
+            background: rgba(0, 122, 255, 0.05);
+        }
+
+        .dimension-option.selected {
+            border-color: #007AFF;
+            background: rgba(0, 122, 255, 0.1);
+            color: #007AFF;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 200ms ease;
+        }
+
+        .btn-primary {
+            background: #007AFF;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056CC;
+        }
+
+        .btn-secondary {
+            background: #E5E5EA;
+            color: #48484A;
+        }
+
+        .btn-secondary:hover {
+            background: #D1D1D6;
+        }
+
+        /* 固定顶部导航栏 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 430px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 24px;
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 8px;
+        }
+
+        .nav-subtitle {
+            font-size: 14px;
+            color: #636366;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .nav-header {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            color: #007AFF;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 200ms ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 375px) {
+            .top-nav {
+                width: 100%;
+                height: 90px;
+                padding: 0 16px;
+            }
+            
+            .nav-title {
+                font-size: 18px;
+                margin-bottom: 6px;
+            }
+            
+            .nav-subtitle {
+                font-size: 13px;
+            }
+            
+            .nav-header {
+                top: 16px;
+                left: 16px;
+            }
+            
+            .container {
+                padding: 16px;
+                padding-top: 110px;
+            }
+            
+            .dimension-card {
+                padding: 20px;
+            }
+            
+            .card-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 28px;
+            }
+            
+            .back-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 18px;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dimension-card {
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dimension-card:nth-child(1) { animation-delay: 0.1s; }
+        .dimension-card:nth-child(2) { animation-delay: 0.2s; }
+        .dimension-card:nth-child(3) { animation-delay: 0.3s; }
+        .dimension-card:nth-child(4) { animation-delay: 0.4s; }
+        .dimension-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .header {
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="nav-header">
+            <button class="back-btn" onclick="window.location.href='index.html'">
+                ←
+            </button>
+        </div>
+        <span class="nav-title">主线记忆</span>
+        <p class="nav-subtitle">记录人生的重要时刻，构建完整的个人回忆录</p>
+    </div>
+    <div class="container">
+
+
+        <!-- 维度网格 -->
+        <div class="dimensions-grid">
+            <!-- 成长经历 -->
+            <div class="dimension-card" data-dimension="growth">
+                <div class="card-header">
+                    <div class="card-icon">🌱</div>
+                    <div class="card-info">
+                        <h3>成长经历</h3>
+                        <p>人生重要节点与成长历程</p>
+                        <div class="memory-count">24段记忆</div>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%"></div>
+                    </div>
+                    <div class="progress-text">60% 完整度</div>
+                </div>
+            </div>
+
+            <!-- 生活与工作 -->
+            <div class="dimension-card" data-dimension="life-work">
+                <div class="card-header">
+                    <div class="card-icon">💼</div>
+                    <div class="card-info">
+                        <h3>生活与工作</h3>
+                        <p>日常生活中的重要时刻</p>
+                        <div class="memory-count">18段记忆</div>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 45%"></div>
+                    </div>
+                    <div class="progress-text">45% 完整度</div>
+                </div>
+            </div>
+
+            <!-- 家庭关系 -->
+            <div class="dimension-card" data-dimension="family">
+                <div class="card-header">
+                    <div class="card-icon">👨‍👩‍👧‍👦</div>
+                    <div class="card-info">
+                        <h3>家庭关系</h3>
+                        <p>家庭生活的温馨回忆</p>
+                        <div class="memory-count">32段记忆</div>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                    <div class="progress-text">75% 完整度</div>
+                </div>
+            </div>
+
+            <!-- 情感体验 -->
+            <div class="dimension-card" data-dimension="emotion">
+                <div class="card-header">
+                    <div class="card-icon">💝</div>
+                    <div class="card-info">
+                        <h3>情感体验</h3>
+                        <p>深刻的情感记忆与感悟</p>
+                        <div class="memory-count">15段记忆</div>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 35%"></div>
+                    </div>
+                    <div class="progress-text">35% 完整度</div>
+                </div>
+            </div>
+
+            <!-- 认知感悟 -->
+            <div class="dimension-card" data-dimension="insight">
+                <div class="card-header">
+                    <div class="card-icon">💡</div>
+                    <div class="card-info">
+                        <h3>认知感悟</h3>
+                        <p>人生智慧与思考总结</p>
+                        <div class="memory-count">28段记忆</div>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 55%"></div>
+                    </div>
+                    <div class="progress-text">55% 完整度</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加记忆按钮 -->
+        <button class="add-memory-btn" id="addMemoryBtn">+</button>
+    </div>
+
+    <!-- 维度选择模态框 -->
+    <div class="modal" id="dimensionModal">
+        <div class="modal-content">
+            <h3>选择记忆维度</h3>
+            <div class="dimension-options">
+                <div class="dimension-option" data-dimension="growth">🌱 成长经历</div>
+                <div class="dimension-option" data-dimension="life-work">💼 生活与工作</div>
+                <div class="dimension-option" data-dimension="family">👨‍👩‍👧‍👦 家庭关系</div>
+                <div class="dimension-option" data-dimension="emotion">💝 情感体验</div>
+                <div class="dimension-option" data-dimension="insight">💡 认知感悟</div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelBtn">取消</button>
+                <button class="btn btn-primary" id="confirmBtn">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const dimensionCards = document.querySelectorAll('.dimension-card');
+        const addMemoryBtn = document.getElementById('addMemoryBtn');
+        const dimensionModal = document.getElementById('dimensionModal');
+        const dimensionOptions = document.querySelectorAll('.dimension-option');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        let selectedDimension = null;
+
+        // 维度卡片点击事件
+        dimensionCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const dimension = this.dataset.dimension;
+                console.log('进入维度:', dimension);
+                // 跳转到记忆列表页面
+                window.location.href = `memory-list.html?dimension=${dimension}`;
+            });
+        });
+
+        // 添加记忆按钮点击事件
+        addMemoryBtn.addEventListener('click', function() {
+            dimensionModal.style.display = 'flex';
+        });
+
+        // 维度选择事件
+        dimensionOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // 移除其他选项的选中状态
+                dimensionOptions.forEach(opt => opt.classList.remove('selected'));
+                // 添加当前选项的选中状态
+                this.classList.add('selected');
+                selectedDimension = this.dataset.dimension;
+            });
+        });
+
+        // 确认按钮事件
+        confirmBtn.addEventListener('click', function() {
+            if (selectedDimension) {
+                console.log('选择维度:', selectedDimension);
+                // 跳转到添加记忆页面
+                window.location.href = `add-memory.html?dimension=${selectedDimension}`;
+            } else {
+                alert('请选择一个维度');
+            }
+        });
+
+        // 取消按钮事件
+        cancelBtn.addEventListener('click', function() {
+            dimensionModal.style.display = 'none';
+            selectedDimension = null;
+            dimensionOptions.forEach(opt => opt.classList.remove('selected'));
+        });
+
+        // 点击模态框外部关闭
+        dimensionModal.addEventListener('click', function(e) {
+            if (e.target === dimensionModal) {
+                dimensionModal.style.display = 'none';
+                selectedDimension = null;
+                dimensionOptions.forEach(opt => opt.classList.remove('selected'));
+            }
+        });
+    </script>
+</body>
+</html>

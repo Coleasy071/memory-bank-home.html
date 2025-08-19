@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>旅行记忆 - 主题聚合</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        accent: '#69B1FF',
+                        dark: '#0E2E8A',
+                        light: '#E8F3FF',
+                        gray: {
+                            100: '#F5F7FA',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['PingFang SC', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px rgba(0, 0, 0, 0.05)',
+                        'card-hover': '0 8px 24px rgba(22, 93, 255, 0.15)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .scrollbar-hide::-webkit-scrollbar { display: none; }
+            .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+            .timeline-line { @apply absolute top-0 bottom-0 left-5 w-0.5 bg-gray-200; }
+            .timeline-dot { @apply absolute left-5 top-3 w-3 h-3 bg-primary rounded-full transform -translate-x-1/2; }
+        }
+    </style>
+</head>
+<body class="bg-white font-sans min-h-screen w-full max-w-[430px] mx-auto">
+    <!-- 顶部栏 -->
+    <header class="bg-white sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <button onclick="window.location.href='memory-detail.html'" class="text-gray-600 hover:text-primary transition-colors">
+                <i class="fa fa-arrow-left text-xl"></i>
+            </button>
+            <h1 class="text-xl font-bold text-gray-800">旅行记忆</h1>
+            <div class="flex space-x-3">
+                <button id="exportBtn" class="text-gray-600 hover:text-primary transition-colors">
+                    <i class="fa fa-download text-xl"></i>
+                </button>
+                <button id="generateBtn" class="text-gray-600 hover:text-primary transition-colors">
+                    <i class="fa fa-magic text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主题简介 -->
+    <div class="bg-white p-5 mx-4 mt-4 rounded-xl shadow-sm">
+        <p class="text-gray-700">记录 10 次出发，看过的风景。每一次旅行都是人生的一段珍贵记忆，串联起这些片段，就是一幅完整的人生画卷。</p>
+    </div>
+
+    <!-- 记忆时间轴 -->
+    <div class="mx-4 mt-6 relative">
+        <!-- 时间轴线 -->
+        <div class="timeline-line"></div>
+
+        <!-- 2024年记忆 -->
+        <div class="mb-8 relative">
+            <h2 class="text-gray-500 font-medium ml-14 mb-4">2024年</h2>
+            <!-- 北海道旅行 -->
+            <div class="ml-14 bg-white rounded-xl shadow-card p-4 mb-6 relative cursor-pointer hover:shadow-card-hover transition-all" onclick="window.location.href='memory-detail.html'">
+                <div class="timeline-dot"></div>
+                <div class="flex space-x-3">
+                    <div class="w-24 h-24 flex-shrink-0">
+                        <img src="https://picsum.photos/400/300?random=3" alt="北海道旅行" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800">北海道旅行</h3>
+                        <p class="text-gray-500 text-sm mt-1">2024年2月10日-2月17日</p>
+                        <p class="text-gray-600 text-sm mt-1 line-clamp-2">这是我第一次去北海道，也是第一次看到这么大的雪！整个札幌都被白雪覆盖，就像童话世界一样。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2023年记忆 -->
+        <div class="mb-8 relative">
+            <h2 class="text-gray-500 font-medium ml-14 mb-4">2023年</h2>
+            <!-- 东京旅行 -->
+            <div class="ml-14 bg-white rounded-xl shadow-card p-4 mb-6 relative cursor-pointer hover:shadow-card-hover transition-all" onclick="window.location.href='memory-detail.html'">
+                <div class="timeline-dot"></div>
+                <div class="flex space-x-3">
+                    <div class="w-24 h-24 flex-shrink-0">
+                        <img src="https://picsum.photos/400/300?random=6" alt="东京旅行" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800">东京旅行</h3>
+                        <p class="text-gray-500 text-sm mt-1">2023年11月5日-11月12日</p>
+                        <p class="text-gray-600 text-sm mt-1 line-clamp-2">东京的秋天真美，去了明治神宫、浅草寺和涩谷十字路口，感受到了这座城市的繁华与传统。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 京都旅行 -->
+            <div class="ml-14 bg-white rounded-xl shadow-card p-4 relative cursor-pointer hover:shadow-card-hover transition-all" onclick="window.location.href='memory-detail.html'">
+                <div class="timeline-dot"></div>
+                <div class="flex space-x-3">
+                    <div class="w-24 h-24 flex-shrink-0">
+                        <img src="https://picsum.photos/400/300?random=7" alt="京都旅行" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800">京都红叶季</h3>
+                        <p class="text-gray-500 text-sm mt-1">2023年10月20日-10月25日</p>
+                        <p class="text-gray-600 text-sm mt-1 line-clamp-2">京都的红叶太壮观了，清水寺、金阁寺、岚山...每一处都让人流连忘返。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2022年记忆 -->
+        <div class="mb-8 relative">
+            <h2 class="text-gray-500 font-medium ml-14 mb-4">2022年</h2>
+            <!-- 更多记忆... -->
+        </div>
+    </div>
+
+    <!-- 生成主题回顾弹窗 -->
+    <div id="generateModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl p-6 w-5/6 max-w-md text-center">
+            <div id="generateLoading" class="py-8">
+                <div class="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">AI正在生成主题回顾</h3>
+                <p class="text-gray-500">正在处理您的旅行记忆...</p>
+            </div>
+            <div id="generateSuccess" class="py-6 hidden">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa fa-check text-green-500 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">主题回顾生成成功</h3>
+                <p class="text-gray-500 mb-6">您的旅行记忆已生成为精美回顾</p>
+                <div class="flex space-x-3">
+                    <button class="flex-1 bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-xl transition-colors">预览</button>
+                    <button class="flex-1 bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 font-medium py-3 px-4 rounded-xl transition-colors">分享</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出弹窗 -->
+    <div id="exportModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl p-6 w-5/6 max-w-md">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">导出记忆</h3>
+            <div class="space-y-3 mb-6">
+                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors">
+                    <input type="radio" name="exportFormat" value="pdf" class="mr-3 text-primary">PDF格式
+                </label>
+                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors">
+                    <input type="radio" name="exportFormat" value="zip" class="mr-3 text-primary">图片压缩包
+                </label>
+                <label class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors">
+                    <input type="radio" name="exportFormat" value="txt" class="mr-3 text-primary">纯文本记录
+                </label>
+            </div>
+            <button id="confirmExportBtn" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-xl transition-colors">开始导出</button>
+        </div>
+    </div>
+
+    <script>
+        // 生成主题回顾
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            const modal = document.getElementById('generateModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // 模拟加载过程
+            setTimeout(function() {
+                document.getElementById('generateLoading').classList.add('hidden');
+                document.getElementById('generateSuccess').classList.remove('hidden');
+            }, 2000);
+        });
+
+        // 导出功能
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            const modal = document.getElementById('exportModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        // 点击空白处关闭弹窗
+        document.querySelectorAll('#generateModal, #exportModal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                    this.classList.remove('flex');
+                }
+            });
+        });
+
+        // 确认导出
+        document.getElementById('confirmExportBtn').addEventListener('click', function() {
+            alert('导出功能已触发！');
+            document.getElementById('exportModal').classList.add('hidden');
+            document.getElementById('exportModal').classList.remove('flex');
+        });
+    </script>
+</body>
+</html>

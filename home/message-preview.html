@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>消息预览 - 碎片记忆</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        /* 弹窗动画 */
+        @keyframes slideUp {
+            from { 
+                transform: translateY(20px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+        
+        @keyframes scaleIn {
+            from { 
+                transform: scale(0.95); 
+                opacity: 0; 
+            }
+            to { 
+                transform: scale(1); 
+                opacity: 1; 
+            }
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        .animate-scale-in {
+            animation: scaleIn 0.2s ease-out;
+        }
+        
+        /* 自定义滚动条 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen font-sans">
+    <!-- 背景遮罩 -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"></div>
+    
+    <!-- 消息详情弹窗 - 直接显示 -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl w-full max-w-lg shadow-xl animate-slide-up max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <!-- 弹窗头部 -->
+            <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-purple-50">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                            <i class="fa fa-user text-blue-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">亲友动态</h3>
+                            <p class="text-sm text-gray-500">2 分钟前</p>
+                        </div>
+                    </div>
+                    <button id="closeMessageModalBtn" class="text-gray-400 hover:text-gray-600 transition-colors p-2" onclick="closeMessageDetail()">
+                        <i class="fa fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 弹窗内容 -->
+            <div class="p-5">
+                <!-- 消息主体 -->
+                <div class="bg-white rounded-xl p-4 mb-4 border border-gray-100 shadow-sm">
+                    <div class="flex items-start mb-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center mr-3 flex-shrink-0">
+                            <i class="fa fa-comment text-green-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-700 mb-2">亲友刚刚回答了「你的童年外号」卡片，快来看看～</p>
+                            <div class="flex items-center space-x-2 text-xs text-gray-500">
+                                <span><i class="fa fa-clock-o mr-1"></i>2 分钟前</span>
+                                <span><i class="fa fa-user mr-1"></i>来自：小明</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 亲友回答详情 -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 mb-4 border border-blue-200">
+                    <h4 class="text-sm font-bold text-blue-800 mb-3 flex items-center">
+                        <i class="fa fa-question-circle mr-2"></i>
+                        你的童年外号
+                    </h4>
+                    
+                    <!-- 亲友回答内容 -->
+                    <div class="bg-white rounded-lg p-4 mb-3 border border-blue-100">
+                        <div class="flex items-start mb-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3 flex-shrink-0">
+                                <i class="fa fa-user text-blue-600 text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-800 mb-2">小明的回答：</p>
+                                <p class="text-sm text-gray-700 leading-relaxed">
+                                    我的童年外号叫"小胖墩"，因为小时候特别爱吃，长得圆滚滚的。同学们都这么叫我，一开始我还挺介意的，后来觉得挺可爱的，就接受了。现在想想，那个外号承载了很多童年的回忆，每次听到都会想起小时候和同学们一起玩耍的快乐时光。
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- 回答时间 -->
+                        <div class="text-xs text-gray-500 text-right">
+                            <i class="fa fa-clock-o mr-1"></i>3分钟前回答
+                        </div>
+                    </div>
+                    
+                    <!-- 卡片信息 -->
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded-full">童年回忆</span>
+                            <span class="bg-green-200 text-green-800 px-2 py-1 rounded-full">已完成</span>
+                        </div>
+                        <span class="text-blue-600">来自「童年外号」卡片</span>
+                    </div>
+                </div>
+                
+                <!-- 简单操作按钮 -->
+                <div class="text-center">
+                    <button class="bg-primary text-white font-medium py-3 px-6 rounded-lg transition-all duration-300 hover:bg-primary/90 active:scale-95" onclick="closeMessageDetail()">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 关闭消息详情弹窗
+        function closeMessageDetail() {
+            // 返回碎片记忆页面
+            window.location.href = 'memoryh.html';
+        }
+
+        // 页面加载完成后的提示
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('✅ 消息弹窗页面加载完成');
+            console.log('✅ 直接显示亲友回答详情');
+        });
+
+        // 点击弹窗外部关闭
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('bg-black/50')) {
+                closeMessageDetail();
+            }
+        });
+
+        // 键盘ESC键关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMessageDetail();
+            }
+        });
+    </script>
+</body>
+</html> 

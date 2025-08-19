@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双人回忆模式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Helvetica Neue', 'Arial', sans-serif;
+        }
+        
+        body {
+            width: 430px;
+            height: 932px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+            color: #333;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 成功消息样式 */
+        .success-message {
+            animation: slideInUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 页面切换动画 */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background-color: #FFFFFF;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+        }
+        
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+        
+        .page-hidden {
+            transform: translateX(-100%);
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        /* 页面进入动画 */
+        .page-enter {
+            animation: pageEnter 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* 头部样式 */
+        .header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid #E5E5EA;
+            background-color: white;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 auto;
+            color: #1C1C1E;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #F2F2F7;
+            border: none;
+            color: #007AFF;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .back-btn:hover {
+            background-color: #E5E5EA;
+            transform: scale(1.05);
+        }
+        
+        .container {
+            padding: 20px;
+            height: calc(100% - 60px);
+            overflow-y: auto;
+        }
+        
+        /* 主题选择页面样式 */
+        .theme-section {
+            background-color: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1C1C1E;
+            text-align: center;
+        }
+        
+        .theme-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .theme-item {
+            padding: 20px 16px;
+            border: 2px solid #E5E5EA;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .theme-item:hover {
+            border-color: #007AFF;
+            background-color: #F0F7FF;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.15);
+        }
+        
+        .theme-item.selected {
+            border-color: #007AFF;
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.3);
+        }
+        
+        .theme-item.selected .theme-name {
+            color: white;
+        }
+        
+        .theme-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+        }
+        
+        .theme-name {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .custom-theme-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E5E5EA;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-top: 16px;
+            display: none;
+            transition: all 0.2s ease;
+        }
+        
+        .custom-theme-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+        
+        .custom-theme-input.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        /* 邀请按钮 */
+        .invite-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+        
+        .invite-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+        }
+        
+        .invite-btn:disabled {
+            background: #CCCCCC;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 回忆房间样式 */
+        .memory-room {
+            background-color: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .room-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #E5E5EA;
+        }
+        
+        .room-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1C1C1E;
+        }
+        
+        .room-code {
+            font-size: 14px;
+            color: #007AFF;
+            background-color: #F0F7FF;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .memory-topic {
+            background: linear-gradient(135deg, #F0F7FF 0%, #E8F4FD 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border-left: 4px solid #007AFF;
+        }
+        
+        .topic-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 8px;
+        }
+        
+        .topic-desc {
+            font-size: 15px;
+            color: #48484A;
+            line-height: 1.5;
+        }
+        
+        /* 聊天区域样式 */
+        .chat-container {
+            height: 450px;
+            border: 1px solid #E5E5EA;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-color: #F8F9FA;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #F8F9FA;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .message.own {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .message.own .message-avatar {
+            background: linear-gradient(135deg, #34C759 0%, #30D158 100%);
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            position: relative;
+        }
+        
+        .message.own .message-content {
+            background: linear-gradient(135deg, #34C759 0%, #30D158 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        
+        .message.other .message-content {
+            background-color: white;
+            color: #1C1C1E;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message-time {
+            font-size: 12px;
+            color: #8E8E93;
+            margin-top: 6px;
+            text-align: center;
+        }
+        
+        .chat-input-area {
+            padding: 20px;
+            background-color: white;
+            border-top: 1px solid #E5E5EA;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid #E5E5EA;
+            border-radius: 24px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        
+        .chat-input:focus {
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+        
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+        
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+        
+        .send-btn:disabled {
+            background: #CCCCCC;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 奖励提示 */
+        .reward-tip {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(255, 193, 7, 0.3);
+        }
+        
+        .reward-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+            display: block;
+        }
+        
+        .reward-text {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        /* 进度指示器 */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #E5E5EA;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 430px) {
+            body {
+                width: 100%;
+                max-width: 430px;
+            }
+        }
+        
+        /* 加载状态 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007AFF;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen">
+    <!-- 页面1：主题选择 -->
+    <div id="page1" class="page">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1>创建回忆主题</h1>
+        </div>
+        
+        <div class="container">
+            <div class="theme-section fade-in">
+                <div class="section-title">选择回忆主题</div>
+                <div class="theme-grid">
+                    <div class="theme-item" data-theme="family-dinner">
+                        <span class="theme-icon">🍽️</span>
+                        <div class="theme-name">家庭聚餐</div>
+                    </div>
+                    <div class="theme-item" data-theme="childhood-games">
+                        <span class="theme-icon">🎮</span>
+                        <div class="theme-name">童年游戏</div>
+                    </div>
+                    <div class="theme-item" data-theme="parents-objects">
+                        <span class="theme-icon">📱</span>
+                        <div class="theme-name">父母老物件</div>
+                    </div>
+                    <div class="theme-item" data-theme="childhood-home">
+                        <span class="theme-icon">🏠</span>
+                        <div class="theme-name">童年的家</div>
+                    </div>
+                </div>
+                
+                <input type="text" class="custom-theme-input" id="customTheme" placeholder="或者输入自定义主题...">
+                
+                <button class="invite-btn" id="inviteBtn" onclick="sendInvite()" disabled>
+                    发送邀请
+                </button>
+            </div>
+            
+            <div class="reward-tip">
+                <span class="reward-icon">🎁</span>
+                <div class="reward-text">完成双人回忆可获得4个记忆碎片 + 社交积分</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面2：回忆房间 -->
+    <div id="page2" class="page">
+        <div class="header">
+            <button class="back-btn" onclick="showPage('page1')">←</button>
+            <h1>回忆房间</h1>
+        </div>
+        
+        <div class="container">
+            <div class="memory-room fade-in">
+                <div class="room-header">
+                    <div class="room-title">回忆进行中</div>
+                    <div class="room-code">房间号: 20241201</div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="memory-topic">
+                    <div class="topic-title">当前主题</div>
+                    <div class="topic-desc" id="roomThemeText">选择主题后显示</div>
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-header">
+                        回忆聊天 (2人在线)
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message other">
+                            <div class="message-avatar">我</div>
+                            <div class="message-content">还记得小时候家里那个老钟表吗？</div>
+                        </div>
+                        <div class="message own">
+                            <div class="message-content">记得！声音特别清脆，每天早上都会响</div>
+                            <div class="message-avatar">友</div>
+                        </div>
+                        <div class="message other">
+                            <div class="message-avatar">我</div>
+                            <div class="message-content">对，那时候总是被它吵醒，现在想想还挺怀念的</div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <div class="input-container">
+                            <input type="text" class="chat-input" id="chatInput" placeholder="输入你的回忆...">
+                            <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTheme = '';
+        let currentPage = 'page1';
+        
+        // 页面切换逻辑
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active', 'page-enter');
+                page.classList.add('page-hidden');
+            });
+            
+            // 显示目标页面
+            const targetPage = document.getElementById(pageId);
+            targetPage.classList.remove('page-hidden');
+            
+            // 使用setTimeout确保CSS过渡效果正常工作
+            setTimeout(() => {
+                targetPage.classList.add('active');
+                // 添加进入动画
+                setTimeout(() => {
+                    targetPage.classList.add('page-enter');
+                }, 100);
+            }, 50);
+            
+            currentPage = pageId;
+            
+            // 页面特定逻辑
+            if (pageId === 'page2') {
+                updateRoomTheme();
+                startProgressAnimation();
+                scrollToBottom();
+            }
+        }
+        
+        // 初始化页面显示
+        function initPages() {
+            // 默认显示第一个页面
+            const page1 = document.getElementById('page1');
+            const page2 = document.getElementById('page2');
+            
+            page1.classList.add('active');
+            page1.classList.remove('page-hidden');
+            page1.classList.add('page-enter');
+            
+            // 确保其他页面隐藏
+            page2.classList.remove('active', 'page-enter');
+            page2.classList.add('page-hidden');
+        }
+        
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'memoryh.html';
+        }
+        
+        // 主题选择处理
+        document.querySelectorAll('.theme-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除其他选中状态
+                document.querySelectorAll('.theme-item').forEach(t => t.classList.remove('selected'));
+                
+                // 添加选中状态
+                this.classList.add('selected');
+                
+                // 保存选中的主题
+                currentTheme = this.dataset.theme;
+                
+                // 启用发送邀请按钮
+                document.getElementById('inviteBtn').disabled = false;
+                
+                // 隐藏自定义输入框
+                document.getElementById('customTheme').style.display = 'none';
+            });
+        });
+        
+        // 自定义主题输入
+        document.getElementById('customTheme').addEventListener('input', function() {
+            if (this.value.trim()) {
+                currentTheme = this.value.trim();
+                document.getElementById('inviteBtn').disabled = false;
+            } else {
+                document.getElementById('inviteBtn').disabled = true;
+            }
+        });
+        
+        // 发送邀请
+        function sendInvite() {
+            if (!currentTheme) {
+                alert('请选择回忆主题');
+                return;
+            }
+            
+            const btn = document.getElementById('inviteBtn');
+            const originalText = btn.innerHTML;
+            
+            // 显示加载状态
+            btn.innerHTML = '<span class="loading"></span> 发送中...';
+            btn.disabled = true;
+            
+            // 模拟发送邀请过程
+            setTimeout(() => {
+                btn.innerHTML = '✅ 邀请已发送';
+                btn.style.background = 'linear-gradient(135deg, #34C759 0%, #30D158 100%)';
+                
+                // 显示成功提示
+                showSuccessMessage();
+                
+                // 延迟跳转到回忆房间
+                setTimeout(() => {
+                    showPage('page2');
+                }, 2000);
+            }, 2000);
+        }
+        
+        // 显示成功消息
+        function showSuccessMessage() {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message fade-in';
+            successDiv.innerHTML = `
+                <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #34C759 0%, #30D158 100%); color: white; border-radius: 16px; margin: 20px 0; box-shadow: 0 4px 16px rgba(52, 199, 89, 0.3);">
+                    <div style="font-size: 24px; margin-bottom: 8px;">🎉</div>
+                    <div style="font-size: 16px; font-weight: 600;">邀请发送成功！</div>
+                    <div style="font-size: 14px; margin-top: 4px; opacity: 0.9;">正在跳转到回忆房间...</div>
+                </div>
+            `;
+            
+            const container = document.querySelector('#page1 .container');
+            container.appendChild(successDiv);
+            
+            // 3秒后移除成功消息
+            setTimeout(() => {
+                if (successDiv.parentNode) {
+                    successDiv.remove();
+                }
+            }, 3000);
+        }
+        
+        // 更新房间主题
+        function updateRoomTheme() {
+            const themeTexts = {
+                'family-dinner': '家庭聚餐回忆 - 分享那些温馨的餐桌时光，一起回忆家的味道',
+                'childhood-games': '童年游戏 - 回忆儿时的快乐时光，那些简单却美好的游戏',
+                'parents-objects': '父母的老物件 - 探索那些承载记忆的物品，了解父母的故事',
+                'childhood-home': '童年的家 - 重温那个充满回忆的地方，找回儿时的感觉'
+            };
+            
+            const text = themeTexts[currentTheme] || currentTheme;
+            document.getElementById('roomThemeText').textContent = text;
+        }
+        
+        // 开始进度动画
+        function startProgressAnimation() {
+            const progressFill = document.getElementById('progressFill');
+            let progress = 0;
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 3 + 1;
+                if (progress > 100) progress = 100;
+                
+                progressFill.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    // 进度完成后的处理
+                    setTimeout(() => {
+                        showCompletionMessage();
+                    }, 500);
+                }
+            }, 800);
+        }
+        
+        // 显示完成消息
+        function showCompletionMessage() {
+            const chatMessages = document.getElementById('chatMessages');
+            const completionDiv = document.createElement('div');
+            completionDiv.className = 'message other';
+            completionDiv.innerHTML = `
+                <div class="message-avatar">🎉</div>
+                <div class="message-content">恭喜！回忆主题已完成，获得了4个记忆碎片！</div>
+            `;
+            chatMessages.appendChild(completionDiv);
+            scrollToBottom();
+        }
+        
+        // 发送消息
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // 创建新消息
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message own';
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">${message}</div>
+                <div class="message-avatar">我</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // 清空输入框
+            input.value = '';
+            
+            // 滚动到底部
+            scrollToBottom();
+            
+            // 模拟回复
+            setTimeout(() => {
+                simulateReply();
+            }, 1000 + Math.random() * 2000);
+        }
+        
+        // 模拟回复
+        function simulateReply() {
+            const replies = [
+                "我也记得这个！那时候真的很美好",
+                "对，现在想想还挺有趣的",
+                "哈哈，你还记得其他细节吗？",
+                "这个我印象特别深刻，每次想起来都会笑",
+                "是啊，时光飞逝，但记忆永存",
+                "真怀念那时候的简单快乐"
+            ];
+            
+            const randomReply = replies[Math.floor(Math.random() * replies.length)];
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message other';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">友</div>
+                <div class="message-content">${randomReply}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        // 滚动到底部
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chatMessages');
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        }
+        
+        // 回车发送消息
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 添加页面进入动画
+            document.querySelectorAll('.fade-in').forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+            initPages(); // 初始化页面显示
+        });
+    </script>
+</body>
+</html>

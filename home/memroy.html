@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>碎片记忆 - 拾起时光碎片，趣味回溯人生</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+            primary: '#007AFF',
+            secondary: '#5856D6',
+            accent: '#FF9500',
+            gray: {
+              50: '#F2F2F7',
+              100: '#E5E5EA',
+              200: '#D1D1D6',
+              300: '#C7C7CC',
+              400: '#8E8E93',
+              500: '#636366',
+              600: '#48484A',
+              700: '#3A3A3C',
+              800: '#2C2C2E',
+              900: '#1C1C1E'
+            }
+                    },
+                    fontFamily: {
+            sans: ['Inter','SF Pro Display','PingFang SC','Helvetica Neue','Arial','sans-serif']
+                    },
+          boxShadow: {
+            card: '0 2px 8px rgba(0,0,0,0.08)',
+            'card-hover': '0 4px 16px rgba(0,0,0,0.12)',
+            floating: '0 8px 32px rgba(0,0,0,0.12)'
+          }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+    @layer base {
+      * { -webkit-tap-highlight-color: transparent; }
+      body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    }
+        @layer utilities {
+      .gradient-primary { background: linear-gradient(135deg, #2369ff 0%, #2b80ff 100%); }
+      .glass { background: rgba(255,255,255,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.5); }
+      .rotate-3d { animation: rotate 20s linear infinite; transform-style: preserve-3d; }
+            @keyframes rotate {
+        0% { transform: rotateY(0deg); }
+        100% { transform: rotateY(360deg); }
+            }
+        }
+        
+        /* 自定义样式 */
+        .keyword-tag {
+          transition: all 0.3s ease;
+          cursor: pointer;
+          background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+          border: 1px solid #e2e8f0;
+        }
+        
+        .keyword-tag:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          color: white;
+        }
+        
+        .tag-btn.selected {
+          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          color: white;
+          border-color: #3b82f6;
+          box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* 聊天界面优化 */
+        #chatContainer {
+          scrollbar-width: thin;
+          scrollbar-color: #cbd5e0 #f7fafc;
+        }
+        
+        #chatContainer::-webkit-scrollbar {
+          width: 6px;
+        }
+        
+        #chatContainer::-webkit-scrollbar-track {
+          background: #f7fafc;
+        }
+        
+        #chatContainer::-webkit-scrollbar-thumb {
+          background: #cbd5e0;
+          border-radius: 3px;
+        }
+        
+        #chatContainer::-webkit-scrollbar-thumb:hover {
+          background: #a0aec0;
+        }
+        
+        /* 媒体上传优化 */
+        #mediaPreview {
+          transition: all 0.3s ease;
+        }
+        
+        .media-item {
+          transition: all 0.3s ease;
+        }
+        
+        .media-item:hover {
+          transform: scale(1.05);
+        }
+        
+        /* 针对老年用户的优化 */
+        .elderly-friendly {
+          font-size: 16px;
+          line-height: 1.6;
+        }
+        
+        .elderly-friendly input,
+        .elderly-friendly textarea,
+        .elderly-friendly button {
+          font-size: 16px;
+          min-height: 44px;
+        }
+        
+        /* 现代化按钮样式 */
+        .modern-btn {
+          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          color: white;
+          border: none;
+          border-radius: 12px;
+          padding: 12px 24px;
+          font-weight: 600;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .modern-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .modern-btn:active {
+          transform: translateY(0);
+        }
+        
+        /* 底部输入框美化 */
+        .input-container {
+          position: relative;
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          border-radius: 20px;
+          padding: 2px;
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-container textarea {
+          background: white;
+          border: none;
+          box-shadow: none;
+        }
+        
+        .input-container textarea:focus {
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* 媒体上传按钮美化 */
+        .media-upload-btn {
+          position: relative;
+          overflow: hidden;
+        }
+        
+        .media-upload-btn::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+          transition: left 0.5s;
+        }
+        
+        .media-upload-btn:hover::before {
+          left: 100%;
+        }
+        
+        /* 功能按钮美化 */
+        .action-btn {
+          position: relative;
+          overflow: hidden;
+        }
+        
+        .action-btn::after {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          background: rgba(255,255,255,0.3);
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          transition: width 0.3s, height 0.3s;
+        }
+        
+        .action-btn:active::after {
+          width: 100px;
+          height: 100px;
+        }
+        
+        /* 关键词标签美化 */
+        .keyword-tag {
+          position: relative;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        
+        .keyword-tag::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+          transition: left 0.5s;
+        }
+        
+        .keyword-tag:hover::before {
+          left: 100%;
+        }
+        
+        /* 卡片阴影效果 */
+        .card-shadow {
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .card-shadow-hover {
+          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 响应式优化 */
+        @media (max-width: 480px) {
+          .keyword-tag {
+            font-size: 13px;
+            padding: 8px 12px;
+          }
+          
+          #mediaPreview {
+            margin-bottom: 16px;
+          }
+          
+          .modern-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+          }
+        }
+        /* 隐藏滚动条 */
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        
+        /* 关键词标签美化 */
+        .keyword-tag {
+          position: relative;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        
+        .keyword-tag::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+          transition: left 0.5s;
+        }
+        
+        .keyword-tag:hover::before {
+          left: 100%;
+        }
+        
+        /* 输入框容器美化 */
+        .input-wrapper {
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          border-radius: 16px;
+          border: 1px solid #e2e8f0;
+          transition: all 0.3s ease;
+        }
+        
+        .input-wrapper:focus-within {
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+          transform: translateY(-1px);
+        }
+        /* 滑动条样式 */
+        #keywordTags::-webkit-scrollbar {
+          height: 6px;
+        }
+        
+        #keywordTags::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 3px;
+        }
+        
+        #keywordTags::-webkit-scrollbar-thumb {
+          background: linear-gradient(90deg, #cbd5e0, #94a3b8);
+          border-radius: 3px;
+          transition: background 0.3s ease;
+        }
+        
+        #keywordTags::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(90deg, #94a3b8, #64748b);
+        }
+        
+        /* 滑动条动画效果 */
+        #keywordTags {
+          scroll-behavior: smooth;
+        }
+        
+        /* 标签容器美化 */
+        .tags-container {
+          position: relative;
+          background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
+          border-radius: 12px;
+          padding: 8px;
+          border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body class="bg-white font-sans min-h-screen w-full max-w-[430px] mx-auto relative overflow-hidden">
+  <!-- 顶部导航 -->
+  <header id="header-bar" class="bg-white border-b border-gray-100 px-5 pt-4 pb-3 cursor-pointer select-none active:opacity-90">
+    <div class="flex items-center">
+      <a href="index.html" id="back-btn" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-700 shadow-card active:scale-95" aria-label="返回首页">
+        <i class="fa fa-arrow-left"></i>
+      </a>
+      <div class="text-center flex-1 -ml-10">
+        <h1 class="text-[20px] font-semibold text-gray-900">碎片记忆</h1>
+        <p class="text-[12px] text-gray-500 mt-0.5">拾起时光碎片，趣味回溯人生</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 启动页 -->
+  <section id="splash-screen" class="min-h-screen flex flex-col items-center justify-center px-8 relative overflow-hidden bg-white">
+    <!-- 背景纹理 -->
+    <div class="absolute inset-0 bg-white opacity-80"></div>
+    <div class="absolute inset-0" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23e5e7eb" fill-opacity="0.3"%3E%3Ccircle cx="30" cy="30" r="1"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+    
+    <div class="text-center mb-12 -mt-[200px] relative z-10">
+      <h2 class="text-[36px] font-bold text-gray-800 mb-4 font-serif">碎片记忆</h2>
+      <p class="text-[18px] text-gray-600 mb-2">开启您的回忆之旅...</p>
+      <p class="text-[14px] text-gray-500">让时光倒流，重温美好岁月</p>
+        </div>
+
+    <!-- 图标 -->
+    <div class="w-32 h-32 perspective-1000 mb-12 relative z-10">
+                <div class="rotate-3d w-full h-full relative">
+        <div class="absolute inset-0 w-full h-full rounded-full bg-gradient-to-br from-blue-200 to-blue-300 flex items-center justify-center shadow-floating border-4 border-blue-400">
+          <i class="fa fa-book-open text-4xl text-blue-600"></i>
+                    </div>
+        <div class="absolute inset-0 w-full h-full rounded-full bg-gradient-to-br from-green-200 to-green-300 flex items-center justify-center shadow-floating border-4 border-green-400" style="transform: rotateY(120deg)">
+          <i class="fa fa-heart text-4xl text-green-600"></i>
+        </div>
+        <div class="absolute inset-0 w-full h-full rounded-full bg-gradient-to-br from-purple-200 to-purple-300 flex items-center justify-center shadow-floating border-4 border-purple-400" style="transform: rotateY(240deg)">
+          <i class="fa fa-clock-o text-4xl text-purple-600"></i>
+        </div>
+        </div>
+    </div>
+
+    <!-- 加载进度条 -->
+    <div class="w-48 h-2 bg-gray-200 rounded-full overflow-hidden relative z-10">
+      <div id="loading-bar" class="h-full bg-gradient-to-r from-blue-400 to-blue-500 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+    </div>
+
+    <!-- 提示文字 -->
+    <div class="text-center text-[14px] text-gray-500 mt-4 relative z-10">
+      点击任意处或 2 秒后自动进入
+    </div>
+  </section>
+
+  <!-- 用户档案建立界面 -->
+  <div id="profileForm" class="hidden min-h-screen p-5 bg-white">
+    <div class="bg-white rounded-2xl shadow-card p-6 transform transition-all duration-500 scale-95 opacity-0 border border-gray-100" id="profileCard">
+      
+      <!-- 记忆管家头像 -->
+      <div class="flex justify-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-blue-500 text-white flex items-center justify-center shadow-floating">
+          <i class="fa fa-android text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- AI引导消息 -->
+      <div class="bg-blue-50 rounded-xl p-4 mb-6 border-l-4 border-blue-400">
+        <p class="text-[15px] text-blue-800 leading-relaxed">
+          <strong>记忆管家：</strong>您好！我是您的专属记忆管家，很高兴为您服务。首先，让我们建立您的专属记忆档案吧！
+        </p>
+      </div>
+
+      <h2 class="text-[22px] font-semibold text-center mb-6 text-gray-900">建立您的记忆档案</h2>
+
+            <!-- 姓名输入框 -->
+      <div class="mb-6">
+        <label class="block text-gray-700 text-[15px] font-medium mb-3">姓名</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-500">
+            <i class="fa fa-user text-lg"></i>
+                    </span>
+          <input type="text" id="nameInput" placeholder="请输入您的姓名" 
+                 class="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300"
+                        required>
+                </div>
+            </div>
+
+      <!-- 年龄选择器 -->
+      <div class="mb-6">
+        <label class="block text-gray-700 text-[15px] font-medium mb-3">年龄范围</label>
+        <div class="relative">
+          <select id="ageRangeSelect" class="w-full py-4 px-4 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 appearance-none bg-white">
+            <option value="">请选择您的年龄范围</option>
+            <option value="40-45">40-45岁</option>
+            <option value="46-50">46-50岁</option>
+            <option value="51-55">51-55岁</option>
+            <option value="56-60">56-60岁</option>
+            <option value="61-65">61-65岁</option>
+            <option value="66-70">66-70岁</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+            <i class="fa fa-chevron-down text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+
+      <!-- 兴趣标签选择 -->
+      <div class="mb-8">
+        <label class="block text-gray-700 text-[15px] font-medium mb-3">选择您感兴趣的话题标签</label>
+        <p class="text-[13px] text-gray-500 mb-4">您可以从以下标签中选择（可多选）：</p>
+        
+        <div class="grid grid-cols-2 gap-3" id="interestTags">
+          <button class="tag-btn border-2 border-gray-200 rounded-xl py-3 px-4 text-[14px] text-gray-700 hover:border-primary hover:bg-primary/5 transition-all duration-300" data-tag="兴趣爱好">
+            <i class="fa fa-heart mr-2 text-red-400"></i>兴趣爱好
+          </button>
+          <button class="tag-btn border-2 border-gray-200 rounded-xl py-3 px-4 text-[14px] text-gray-700 hover:border-primary hover:bg-primary/5 transition-all duration-300" data-tag="家庭关系">
+            <i class="fa fa-home mr-2 text-blue-400"></i>家庭关系
+          </button>
+          <button class="tag-btn border-2 border-gray-200 rounded-xl py-3 px-4 text-[14px] text-gray-700 hover:border-primary hover:bg-primary/5 transition-all duration-300" data-tag="成长经历">
+            <i class="fa fa-graduation-cap mr-2 text-green-400"></i>成长经历
+          </button>
+          <button class="tag-btn border-2 border-gray-200 rounded-xl py-3 px-4 text-[14px] text-gray-700 hover:border-primary hover:bg-primary/5 transition-all duration-300" data-tag="生活与工作">
+            <i class="fa fa-briefcase mr-2 text-purple-400"></i>生活与工作
+          </button>
+          <button class="tag-btn border-2 border-gray-200 rounded-xl py-3 px-4 text-[14px] text-gray-700 hover:border-primary hover:bg-primary/5 transition-all duration-300" data-tag="情感体验">
+            <i class="fa fa-smile-o mr-2 text-yellow-500"></i>情感体验
+          </button>
+          <button class="tag-btn border-2 border-gray-200 rounded-xl py-3 px-4 text-[14px] text-gray-700 hover:border-primary hover:bg-primary/5 transition-all duration-300" data-tag="认知感悟">
+            <i class="fa fa-lightbulb-o mr-2 text-orange-400"></i>认知感悟
+          </button>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+      <button id="submitProfile" class="w-full py-4 rounded-xl modern-btn text-white font-semibold text-[16px] active:scale-95 transition-all duration-300">
+        开始我的回忆之旅
+            </button>
+        </div>
+    </div>
+
+  <!-- 年龄适配问卷容器 -->
+  <div id="questionnaire" class="hidden min-h-screen p-5">
+        <!-- 记忆管家头像 -->
+    <div class="flex justify-center mb-8">
+      <div class="w-16 h-16 rounded-full gradient-primary text-white flex items-center justify-center shadow-floating">
+        <i class="fa fa-android text-2xl"></i>
+            </div>
+        </div>
+
+        <!-- 问题气泡 -->
+    <div class="relative mb-8">
+      <div class="bg-white rounded-2xl p-5 shadow-card max-w-[90%] mx-auto">
+        <h3 id="questionTitle" class="text-[16px] font-semibold text-center mb-3 text-gray-900">问卷标题</h3>
+        <p id="questionText" class="text-[15px] text-gray-700 leading-6">问题内容将在这里显示</p>
+            </div>
+      <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-white rotate-45"></div>
+        </div>
+
+        <!-- 选项容器 -->
+    <div id="optionsContainer" class="grid grid-cols-1 gap-3 mb-8">
+            <!-- 选项将通过JS动态生成 -->
+        </div>
+
+        <!-- 开放题输入框 -->
+    <div id="openAnswerContainer" class="hidden mb-8">
+      <textarea id="openAnswerInput" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none" 
+                rows="4" placeholder="请输入您的回答..."></textarea>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="flex justify-between">
+      <button id="prevQuestion" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-6 rounded-xl transition-colors duration-300">
+                <i class="fa fa-arrow-left mr-2"></i>上一题
+            </button>
+      <button id="nextQuestion" class="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-xl transition-colors duration-300">
+                下一题<i class="fa fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- 完成动画容器 -->
+        <div id="completionAnimation" class="hidden absolute inset-0 bg-white flex flex-col items-center justify-center z-20" style="cursor: pointer;">
+      <div class="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center mb-6">
+        <i class="fa fa-check text-5xl text-green-500"></i>
+            </div>
+      <h2 class="text-[24px] font-semibold text-gray-900 mb-3">恭喜完成问卷！</h2>
+      <p class="text-[16px] text-gray-600 mb-6">您的珍贵记忆已成功记录</p>
+            <div class="animate-bounce">
+        <i class="fa fa-heart text-3xl text-red-500"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // 页面状态管理
+    let selectedTags = [];
+    let userName = '';
+    let chatHistory = [];
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      // 2秒后自动开始记忆之旅
+      setTimeout(() => {
+        startMemoryJourney();
+      }, 2000);
+      
+      // 启动加载进度条动画
+      animateLoadingBar();
+      
+      // 初始化事件监听
+      initEventListeners();
+    });
+
+    // 加载进度条动画
+    function animateLoadingBar() {
+      const loadingBar = document.getElementById('loading-bar');
+      if (loadingBar) {
+            setTimeout(() => {
+          loadingBar.style.width = '100%';
+                }, 100);
+      }
+    }
+
+    // 初始化事件监听
+    function initEventListeners() {
+      // 启动页点击事件
+    document.getElementById('splash-screen').addEventListener('click', startMemoryJourney);
+
+      // 标签选择事件
+      document.addEventListener('click', handleTagClick);
+      
+      // 档案提交事件
+      document.getElementById('submitProfile').addEventListener('click', handleProfileSubmit);
+      
+      // 发送消息事件
+      document.getElementById('sendBtn').addEventListener('click', handleSendMessage);
+      
+      // 语音输入事件
+      document.getElementById('voiceBtn').addEventListener('click', handleVoiceInput);
+      
+      // 媒体上传事件
+      document.getElementById('mediaUploadBtn').addEventListener('click', () => document.getElementById('mediaInput').click());
+      document.getElementById('mediaInput').addEventListener('change', handleMediaUpload);
+      
+      // 退出相关事件
+      document.getElementById('exitBtn').addEventListener('click', showExitModal);
+      document.getElementById('cancelExit').addEventListener('click', hideExitModal);
+      document.getElementById('confirmExit').addEventListener('click', handleExit);
+      
+      // 回车发送消息
+      document.getElementById('messageInput').addEventListener('keypress', handleKeyPress);
+      
+      // 返回按钮事件
+      const backBtn = document.getElementById('back-btn');
+      if (backBtn) backBtn.addEventListener('click', goBack);
+    }
+
+    // 开始记忆之旅
+    function startMemoryJourney() {
+      showProfileForm();
+    }
+
+    // 处理标签点击
+    function handleTagClick(e) {
+      if (e.target.classList.contains('tag-btn')) {
+        const tag = e.target.dataset.tag;
+        if (e.target.classList.contains('selected')) {
+          e.target.classList.remove('selected', 'border-primary', 'bg-primary/10');
+          e.target.classList.add('border-gray-200');
+          selectedTags = selectedTags.filter(t => t !== tag);
+        } else { 
+          e.target.classList.add('selected', 'border-primary', 'bg-primary/10');
+          e.target.classList.remove('border-gray-200');
+          selectedTags.push(tag);
+        }
+        updateSubmitButton();
+      }
+    }
+
+    // 更新提交按钮状态
+    function updateSubmitButton() {
+      const submitBtn = document.getElementById('submitProfile');
+      if (selectedTags.length > 0) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    // 处理档案提交
+    function handleProfileSubmit() {
+            const name = document.getElementById('nameInput').value.trim();
+      const ageRange = document.getElementById('ageRangeSelect').value;
+            
+            if (!name) {
+                alert('请输入您的姓名');
+                return;
+            }
+            
+      if (!ageRange) {
+        alert('请选择您的年龄范围');
+        return;
+      }
+      
+      if (selectedTags.length === 0) {
+        alert('请至少选择一个感兴趣的话题标签');
+                    return;
+                }
+
+      userName = name;
+      showChatInterface();
+    }
+
+    // 显示主对话界面
+    function showChatInterface() {
+      // 隐藏顶部导航
+      document.getElementById('header-bar').classList.add('hidden');
+      
+      document.getElementById('userName').textContent = userName;
+      generateKeywordTags();
+      
+      // 清空之前的动态对话内容
+      clearDynamicChatContent();
+      
+      document.getElementById('profileForm').classList.add('opacity-0');
+      setTimeout(() => {
+        document.getElementById('profileForm').classList.add('hidden');
+        document.getElementById('chatInterface').classList.remove('hidden');
+        setTimeout(() => {
+          document.getElementById('chatInterface').classList.add('opacity-100');
+        }, 50);
+      }, 300);
+    }
+
+    // 清空动态对话内容
+    function clearDynamicChatContent() {
+      const dynamicContent = document.getElementById('dynamicChatContent');
+      dynamicContent.innerHTML = '';
+    }
+
+    // 处理关键词点击
+    function handleKeywordClick(keyword) {
+      const question = generateAIQuestion(keyword);
+      addAIMessage(question);
+      scrollToBottom();
+    }
+
+    // 生成AI引导问题
+    function generateAIQuestion(keyword) {
+      const questions = {
+        '兴趣爱好': '您年轻时最喜欢做什么消遣活动？比如唱歌、跳舞、集邮、运动等等？',
+        '唱歌跳舞': '能和我分享一次您最难忘的唱歌或跳舞经历吗？',
+        '集邮收藏': '您有收藏什么特别的物品吗？比如邮票、钱币或者其他收藏品？',
+        '运动健身': '您年轻时喜欢什么运动？现在还会坚持运动吗？',
+        '阅读写作': '您最喜欢读什么类型的书？有没有写过什么文章或日记？',
+        '家庭关系': '您能谈谈您的父母吗？他们给您留下了什么深刻的印象？',
+        '父母故事': '您和父母之间有什么特别难忘的故事吗？',
+        '兄弟姐妹': '您有几个兄弟姐妹？小时候有什么有趣的事情？',
+        '爱情故事': '您和您的爱人是怎么认识的？能分享一下您们的爱情故事吗？',
+        '子女成长': '您的孩子小时候有什么趣事？现在回想起来有什么感受？',
+        '成长经历': '您的童年是在哪里度过的？有什么特别难忘的事情？',
+        '童年回忆': '您小时候最喜欢玩什么游戏？有什么特别的朋友吗？',
+        '求学经历': '上学的时候有什么印象深刻的事情？哪位老师让您最难忘？',
+        '历史事件': '您经历过哪些重要的历史事件？当时您在哪里？在做什么？',
+        '人生转折': '您的人生中有哪些重要的转折点？这些经历对您有什么影响？',
+        '生活与工作': '您第一份工作是什么？工作中有没有遇到特别困难的事情？',
+        '第一份工作': '您还记得第一天上班的情景吗？当时是什么心情？',
+        '职场故事': '工作中有没有遇到特别困难的事情？您是怎么克服的？',
+        '退休生活': '退休后的生活您是怎样安排的？有什么新的兴趣爱好吗？',
+        '生活技能': '您觉得最重要的生活技能是什么？您是怎么学会的？',
+        '情感体验': '在您的人生中，最让您感动的一件事是什么？',
+        '感动时刻': '能详细说说那个让您感动的时刻吗？当时是什么情况？',
+        '遗憾往事': '您有没有特别遗憾的事情？现在回想起来有什么感受？',
+        '幸福瞬间': '您觉得最幸福的时刻是什么时候？能描述一下吗？',
+        '人生感悟': '回顾您的一生，您最大的感悟是什么？',
+        '认知感悟': '您有什么人生经验想分享给年轻人？',
+        '给年轻人的话': '如果让您给现在的年轻人一个建议，您会说什么？',
+        '社会变化': '您如何看待现在的社会变化？和您年轻时候有什么不同？',
+        '生活智慧': '您觉得生活中最重要的智慧是什么？'
+      };
+      
+      return questions[keyword] || `关于"${keyword}"，您能和我分享一下您的经历吗？`;
+    }
+
+    // 添加AI消息到动态内容区域
+    function addAIMessage(message) {
+      const dynamicContent = document.getElementById('dynamicChatContent');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'flex items-start mb-4';
+      messageDiv.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center shadow-card mr-3 flex-shrink-0">
+          <i class="fa fa-android text-lg"></i>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-card max-w-[80%] border border-gray-100">
+          <p class="text-[15px] text-gray-800 leading-relaxed">${message}</p>
+        </div>
+      `;
+      
+      dynamicContent.appendChild(messageDiv);
+      chatHistory.push({ type: 'ai', message: message });
+    }
+
+    // 添加用户消息到动态内容区域
+    function addUserMessage(message, mediaFiles = []) {
+      const dynamicContent = document.getElementById('dynamicChatContent');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'flex items-start mb-4 justify-end';
+      
+      let messageContent = '';
+      
+      // 添加文字消息
+      if (message) {
+        messageContent += `<p class="text-[15px] leading-relaxed mb-2">${message}</p>`;
+      }
+      
+      // 添加媒体文件
+      if (mediaFiles.length > 0) {
+        messageContent += '<div class="flex flex-wrap gap-2 mb-2">';
+        mediaFiles.forEach(mediaItem => {
+          const mediaType = mediaItem.querySelector('img') ? 'image' : 'video';
+          const mediaSrc = mediaType === 'image' 
+            ? mediaItem.querySelector('img').src 
+            : mediaItem.querySelector('video').src;
+          
+          if (mediaType === 'image') {
+            messageContent += `<img src="${mediaSrc}" alt="照片" class="w-20 h-20 rounded-lg object-cover border border-gray-200">`;
+          } else {
+            messageContent += `<video src="${mediaSrc}" controls class="w-20 h-20 rounded-lg object-cover border border-gray-200"></video>`;
+          }
+        });
+        messageContent += '</div>';
+      }
+      
+      messageDiv.innerHTML = `
+        <div class="bg-blue-500 text-white rounded-2xl p-4 shadow-card max-w-[80%]">
+          ${messageContent}
+        </div>
+        <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center shadow-card ml-3 flex-shrink-0">
+          <i class="fa fa-user text-gray-600"></i>
+        </div>
+      `;
+      
+      dynamicContent.appendChild(messageDiv);
+      chatHistory.push({ 
+        type: 'user', 
+        message: message, 
+        media: mediaFiles.length > 0 ? Array.from(mediaFiles).map(item => {
+          const mediaType = item.querySelector('img') ? 'image' : 'video';
+          const mediaSrc = mediaType === 'image' 
+            ? item.querySelector('img').src 
+            : item.querySelector('video').src;
+          return { type: mediaType, src: mediaSrc };
+        }) : []
+      });
+    }
+
+    // 滚动到底部
+    function scrollToBottom() {
+      const chatContainer = document.getElementById('chatContainer');
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // 处理发送消息
+    function handleSendMessage() {
+      const messageInput = document.getElementById('messageInput');
+      const message = messageInput.value.trim();
+      const mediaItems = document.getElementById('mediaItems');
+      
+      // 检查是否有媒体文件或文字消息
+      if (!message && mediaItems.children.length === 0) {
+        return; // 没有内容，不发送
+      }
+      
+      // 发送用户消息（包含媒体文件）
+      if (message || mediaItems.children.length > 0) {
+        addUserMessage(message, Array.from(mediaItems.children));
+        
+        // 清空输入框和媒体预览
+        messageInput.value = '';
+        mediaItems.innerHTML = '';
+        document.getElementById('mediaPreview').classList.add('hidden');
+        
+        scrollToBottom();
+        
+        // 模拟AI回复
+        setTimeout(() => {
+          const aiResponse = generateAIResponse(message);
+          addAIMessage(aiResponse);
+          scrollToBottom();
+        }, 1000);
+      }
+    }
+
+    // 生成AI回复
+    function generateAIResponse(userMessage) {
+      const responses = [
+        '这真是一个美好的回忆！能再详细说说吗？',
+        '听起来很有趣，您能继续分享更多细节吗？',
+        '这个经历对您来说一定很重要吧？',
+        '您说得很好，还有其他相关的故事吗？',
+        '这让我想起了另一个话题，您想聊聊吗？'
+      ];
+      
+      return responses[Math.floor(Math.random() * responses.length)];
+    }
+
+    // 处理语音输入
+    function handleVoiceInput() {
+      const voiceBtn = this;
+      const originalIcon = voiceBtn.innerHTML;
+      
+      voiceBtn.innerHTML = '<i class="fa fa-stop text-lg"></i>';
+      voiceBtn.classList.add('bg-red-500', 'hover:bg-red-600');
+      
+      setTimeout(() => {
+        voiceBtn.innerHTML = originalIcon;
+        voiceBtn.classList.remove('bg-red-500', 'hover:bg-red-600');
+        
+        const simulatedText = '这是我通过语音输入的一段回忆...';
+        document.getElementById('messageInput').value = simulatedText;
+        document.getElementById('sendBtn').click();
+      }, 3000);
+    }
+
+    // 处理媒体文件上传
+    function handleMediaUpload() {
+      const fileInput = document.getElementById('mediaInput');
+      if (fileInput.files && fileInput.files.length > 0) {
+        Array.from(fileInput.files).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            addMediaPreview(e.target.result, file.type.startsWith('image/') ? 'image' : 'video', file.name);
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('mediaPreview').classList.remove('hidden');
+      }
+    }
+
+    // 添加媒体预览
+    function addMediaPreview(src, type, fileName) {
+      const mediaItems = document.getElementById('mediaItems');
+      const mediaItem = document.createElement('div');
+      mediaItem.className = 'relative w-24 h-24 rounded-lg overflow-hidden border border-gray-200 bg-gray-50';
+      
+      if (type === 'image') {
+        mediaItem.innerHTML = `
+          <img src="${src}" alt="照片" class="w-full h-full object-cover">
+          <button class="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 transition-colors" onclick="removeMediaItem(this)">
+            <i class="fa fa-times"></i>
+          </button>
+          <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-xs p-1 truncate">${fileName}</div>
+        `;
+      } else {
+        mediaItem.innerHTML = `
+          <video src="${src}" controls class="w-full h-full object-cover">
+            <source src="${src}" type="video/mp4">
+          </video>
+          <button class="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 transition-colors" onclick="removeMediaItem(this)">
+            <i class="fa fa-times"></i>
+          </button>
+          <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-xs p-1 truncate">${fileName}</div>
+        `;
+      }
+      
+      mediaItems.appendChild(mediaItem);
+    }
+
+    // 删除媒体项目
+    function removeMediaItem(button) {
+      const mediaItem = button.parentElement;
+      mediaItem.remove();
+      
+      // 如果没有媒体项目了，隐藏预览区域
+      const mediaItems = document.getElementById('mediaItems');
+      if (mediaItems.children.length === 0) {
+        document.getElementById('mediaPreview').classList.add('hidden');
+      }
+    }
+
+    // 处理退出
+    function handleExit() {
+      // 保存聊天记录到localStorage
+      localStorage.setItem('memoryChatHistory', JSON.stringify(chatHistory));
+      localStorage.setItem('memoryUserProfile', JSON.stringify({
+        name: userName,
+        tags: selectedTags
+      }));
+      
+      // 隐藏退出确认框
+      hideExitModal();
+      
+      // 直接退出到首页
+      window.location.href = 'index.html';
+    }
+
+    // 显示退出确认框
+    function showExitModal() {
+      const modal = document.getElementById('exitModal');
+      const modalContent = document.getElementById('exitModalContent');
+      
+      modal.classList.remove('hidden');
+      // 添加背景滚动锁定
+      document.body.style.overflow = 'hidden';
+      
+      // 添加动画效果
+        setTimeout(() => {
+        modalContent.classList.remove('scale-95', 'opacity-0');
+      }, 10);
+    }
+
+    // 隐藏退出确认框
+    function hideExitModal() {
+      const modal = document.getElementById('exitModal');
+      const modalContent = document.getElementById('exitModalContent');
+      
+      // 添加退出动画
+      modalContent.classList.add('scale-95', 'opacity-0');
+      
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        // 恢复背景滚动
+        document.body.style.overflow = 'auto';
+      }, 300);
+    }
+
+    // 点击背景关闭确认框
+    document.getElementById('exitModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        hideExitModal();
+      }
+    });
+
+    // ESC键关闭确认框
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !document.getElementById('exitModal').classList.contains('hidden')) {
+        hideExitModal();
+      }
+    });
+
+    // 处理按键事件
+    function handleKeyPress(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('sendBtn').click();
+      }
+    }
+
+    // 返回功能
+    function goBack(e) {
+      if (e) e.preventDefault();
+      
+      // 如果当前在聊天界面，返回到档案建立界面
+      if (!document.getElementById('chatInterface').classList.contains('hidden')) {
+        // 显示档案建立界面
+        document.getElementById('chatInterface').classList.add('opacity-0');
+        setTimeout(() => {
+          document.getElementById('chatInterface').classList.add('hidden');
+          showProfileForm();
+        }, 300);
+        return;
+      }
+      
+      // 如果当前在档案建立界面，返回到启动页
+      if (!document.getElementById('profileForm').classList.contains('hidden')) {
+        document.getElementById('profileForm').classList.add('opacity-0');
+        setTimeout(() => {
+          document.getElementById('profileForm').classList.add('hidden');
+          document.getElementById('splash-screen').classList.remove('hidden');
+          setTimeout(() => {
+            document.getElementById('splash-screen').classList.remove('opacity-0');
+          }, 50);
+        }, 300);
+        return;
+      }
+      
+      // 默认返回首页
+      try {
+        var ref = document.referrer || '';
+        if (ref && ref.indexOf(location.origin) === 0) { 
+          history.back(); 
+        } else { 
+          window.location.href = 'index.html'; 
+        }
+      } catch (_) { 
+        window.location.href = 'index.html'; 
+      }
+    }
+    
+    // 初始化时更新提交按钮状态
+    updateSubmitButton();
+
+    // 显示档案建立界面
+    function showProfileForm() {
+      // 显示顶部导航
+      document.getElementById('header-bar').classList.remove('hidden');
+      
+      document.getElementById('splash-screen').classList.add('opacity-0');
+      setTimeout(() => {
+        document.getElementById('splash-screen').classList.add('hidden');
+        document.getElementById('profileForm').classList.remove('hidden');
+        setTimeout(() => {
+          document.getElementById('profileCard').classList.remove('scale-95', 'opacity-0');
+        }, 100);
+      }, 500);
+    }
+
+    // 生成关键词标签
+    function generateKeywordTags() {
+      const keywordContainer = document.getElementById('keywordTags');
+      keywordContainer.innerHTML = '';
+      
+      // 根据用户选择的标签生成关键词
+      const keywords = [];
+      selectedTags.forEach(tag => {
+        keywords.push(tag);
+        // 为每个标签添加相关的子关键词
+        switch(tag) {
+          case '兴趣爱好':
+            keywords.push('唱歌跳舞', '集邮收藏', '运动健身', '阅读写作');
+            break;
+          case '家庭关系':
+            keywords.push('父母故事', '兄弟姐妹', '爱情故事', '子女成长');
+            break;
+          case '成长经历':
+            keywords.push('童年回忆', '求学经历', '历史事件', '人生转折');
+            break;
+          case '生活与工作':
+            keywords.push('第一份工作', '职场故事', '退休生活', '生活技能');
+            break;
+          case '情感体验':
+            keywords.push('感动时刻', '遗憾往事', '幸福瞬间', '人生感悟');
+            break;
+          case '认知感悟':
+            keywords.push('人生经验', '给年轻人的话', '社会变化', '生活智慧');
+            break;
+        }
+      });
+      
+      // 创建关键词标签
+      keywords.forEach(keyword => {
+        const tag = document.createElement('button');
+        tag.className = 'keyword-tag bg-gradient-to-r from-gray-50 to-gray-100 hover:from-blue-50 hover:to-blue-100 text-gray-700 hover:text-blue-700 px-4 py-2.5 rounded-full text-[14px] font-medium transition-all duration-300 whitespace-nowrap border border-gray-200 hover:border-blue-300 shadow-sm hover:shadow-md transform hover:-translate-y-0.5';
+        tag.textContent = keyword;
+        tag.onclick = () => handleKeywordClick(keyword);
+        keywordContainer.appendChild(tag);
+      });
+      
+      // 添加滑动事件监听
+      addScrollListener();
+    }
+
+    // 添加滑动事件监听
+    function addScrollListener() {
+      const keywordContainer = document.getElementById('keywordTags');
+      const indicators = [
+        document.getElementById('scrollIndicator1'),
+        document.getElementById('scrollIndicator2'),
+        document.getElementById('scrollIndicator3')
+      ];
+      
+      keywordContainer.addEventListener('scroll', function() {
+        updateScrollIndicators(this, indicators);
+      });
+      
+      // 初始化指示器状态
+      updateScrollIndicators(keywordContainer, indicators);
+    }
+
+    // 更新滑动指示器状态
+    function updateScrollIndicators(container, indicators) {
+      const scrollLeft = container.scrollLeft;
+      const maxScrollLeft = container.scrollWidth - container.clientWidth;
+      const scrollPercentage = maxScrollLeft > 0 ? scrollLeft / maxScrollLeft : 0;
+      
+      indicators.forEach((indicator, index) => {
+        if (index === 0) {
+          // 第一个指示器：显示开始位置
+          indicator.style.backgroundColor = scrollPercentage < 0.3 ? '#3b82f6' : '#d1d5db';
+        } else if (index === 1) {
+          // 第二个指示器：显示中间位置
+          indicator.style.backgroundColor = scrollPercentage >= 0.3 && scrollPercentage <= 0.7 ? '#3b82f6' : '#d1d5db';
+        } else if (index === 2) {
+          // 第三个指示器：显示结束位置
+          indicator.style.backgroundColor = scrollPercentage > 0.7 ? '#3b82f6' : '#d1d5db';
+        }
+      });
+    }
+    </script>
+
+  <!-- 主对话界面 -->
+  <div id="chatInterface" class="hidden min-h-screen flex flex-col bg-white">
+    
+    <!-- 顶部导航栏 - 固定在顶部 -->
+    <header class="bg-white border-b border-gray-100 px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 z-40 shadow-sm">
+      <div class="flex items-center">
+        <a href="index.html" id="back-btn" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 shadow-card active:scale-95 hover:bg-gray-200 transition-colors" aria-label="返回首页">
+          <i class="fa fa-arrow-left"></i>
+        </a>
+        <div class="ml-4">
+          <h1 class="text-[20px] font-semibold text-gray-900">碎片记忆</h1>
+          <p class="text-[14px] text-blue-600 font-medium">与记忆管家对话中...</p>
+        </div>
+      </div>
+      
+      <!-- 右侧功能按钮 -->
+      <div class="flex items-center gap-3">
+        <button id="exitBtn" class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500 shadow-card active:scale-95 hover:bg-red-100 transition-colors">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 聊天对话区域 - 可滚动，占据剩余空间 -->
+    <div class="flex-1 overflow-y-auto px-4 py-4" id="chatContainer" style="min-height: 0; max-height: calc(100vh - 300px);">
+      <!-- 欢迎消息 -->
+      <div class="flex items-start mb-4">
+        <div class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center shadow-card mr-3 flex-shrink-0">
+          <i class="fa fa-android text-lg"></i>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-card max-w-[80%] border border-gray-100">
+          <p class="text-[15px] text-gray-800 leading-relaxed">
+            您好！我是您的专属记忆管家。很高兴见到您！<span id="userName" class="font-semibold text-blue-600"></span>，让我们开始记录您的美好回忆吧！
+          </p>
+        </div>
+      </div>
+
+      <!-- 引导消息 -->
+      <div class="flex items-start mb-4">
+        <div class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center shadow-card mr-3 flex-shrink-0">
+          <i class="fa fa-android text-lg"></i>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-card max-w-[80%] border border-gray-100">
+          <p class="text-[15px] text-gray-800 leading-relaxed mb-3">
+            您想从哪个话题开始呢？点击下面的标签，我会为您生成相关的问题，帮助您回忆和记录。
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-block bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-[13px] font-medium">兴趣爱好</span>
+            <span class="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-[13px] font-medium">家庭关系</span>
+            <span class="inline-block bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-[13px] font-medium">成长经历</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 动态对话内容将在这里显示 -->
+      <div id="dynamicChatContent">
+        <!-- 点击标签后的对话内容将动态添加到这里 -->
+      </div>
+    </div>
+
+    <!-- 底部输入区域 - 固定在底部 -->
+    <div class="bg-white border-t border-gray-100 p-4 sticky bottom-0 z-40 shadow-lg">
+      <!-- 关键词标签栏 -->
+      <div class="mb-4">
+        <div class="tags-container">
+          <div class="flex gap-2 overflow-x-auto pb-2" id="keywordTags" style="scrollbar-width: thin; scrollbar-color: #cbd5e0 #f1f5f9;">
+            <!-- 关键词标签将动态生成 -->
+          </div>
+          <!-- 滑动指示器 -->
+          <div class="flex justify-center mt-2">
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-gray-300 rounded-full transition-all duration-300" id="scrollIndicator1"></div>
+              <div class="w-2 h-2 bg-gray-300 rounded-full transition-all duration-300" id="scrollIndicator2"></div>
+              <div class="w-2 h-2 bg-gray-300 rounded-full transition-all duration-300" id="scrollIndicator3"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 滑动提示 -->
+        <div class="text-center text-xs text-gray-400 mt-2">
+          <i class="fa fa-arrows-h mr-1"></i>左右滑动查看更多标签
+        </div>
+      </div>
+
+      <!-- 媒体上传区域 -->
+      <div class="mb-4 flex justify-center">
+        <!-- 统一的媒体上传按钮 -->
+        <button id="mediaUploadBtn" class="media-upload-btn flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-400 to-purple-500 text-white rounded-xl hover:from-purple-500 hover:to-purple-600 transition-all duration-300 text-[14px] font-medium shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+          <i class="fa fa-cloud-upload text-lg"></i>
+          <span>添加照片/视频</span>
+          <input type="file" id="mediaInput" accept="image/*,video/*" class="hidden" multiple>
+        </button>
+      </div>
+
+      <!-- 媒体预览区域 -->
+      <div id="mediaPreview" class="mb-4 hidden">
+        <div class="flex flex-wrap gap-3" id="mediaItems">
+          <!-- 媒体文件预览将在这里显示 -->
+        </div>
+      </div>
+
+      <!-- 输入框和功能按钮 -->
+      <div class="flex items-center gap-3 bg-gray-50 rounded-2xl p-3 border border-gray-200">
+        <!-- 语音输入按钮 -->
+        <button id="voiceBtn" class="action-btn w-10 h-10 rounded-xl bg-gradient-to-r from-purple-400 to-purple-500 text-white flex items-center justify-center shadow-md active:scale-95 transition-all duration-300 hover:from-purple-500 hover:to-purple-600 hover:shadow-lg transform hover:-translate-y-0.5 flex-shrink-0">
+          <i class="fa fa-microphone text-lg"></i>
+        </button>
+        
+        <!-- 输入框 -->
+        <div class="flex-1 relative">
+          <textarea id="messageInput" 
+                    class="w-full p-3 rounded-xl border-none outline-none transition-all duration-300 resize-none bg-transparent placeholder-gray-500 text-gray-700" 
+                    rows="1" 
+                    placeholder="输入您的回忆..."></textarea>
+        </div>
+        
+        <!-- 发送按钮 -->
+        <button id="sendBtn" class="action-btn w-10 h-10 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-md active:scale-95 transition-all duration-300 hover:from-blue-600 hover:to-blue-700 hover:shadow-lg transform hover:-translate-y-0.5 flex-shrink-0">
+          <i class="fa fa-paper-plane text-lg"></i>
+        </button>
+      </div>
+      
+      <!-- 底部装饰线 -->
+      <div class="mt-4 pt-3 border-t border-gray-100">
+        <div class="flex items-center justify-center text-gray-400 text-xs">
+          <i class="fa fa-heart text-red-400 mr-2"></i>
+          <span>您的回忆将被安全保存</span>
+          <i class="fa fa-heart text-red-400 ml-2"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 退出确认对话框 -->
+  <div id="exitModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full transform transition-all duration-300 scale-95 opacity-0" id="exitModalContent">
+      <div class="text-center">
+        <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fa fa-question text-2xl text-red-500"></i>
+        </div>
+        <h3 class="text-[18px] font-semibold text-gray-900 mb-2">确认退出</h3>
+        <p class="text-[14px] text-gray-600 mb-6">您的回忆已经自动保存，确定要退出吗？</p>
+        
+        <div class="flex gap-3">
+          <button id="cancelExit" class="flex-1 py-3 px-4 border-2 border-gray-200 rounded-xl text-gray-700 font-medium hover:bg-gray-50 transition-colors">
+            继续记录
+          </button>
+          <button id="confirmExit" class="flex-1 py-3 px-4 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600 transition-colors">
+            确认退出
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

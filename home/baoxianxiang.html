@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记忆保险箱 - 记忆银行</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', 'Arial', sans-serif;
+            background: #FFFFFF;
+            color: #48484A;
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 430px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: #FFFFFF;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+            border-bottom: 1px solid #F2F2F7;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1C1C1E;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 17px;
+            color: #007AFF;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        /* 页面内容 */
+        .page-content {
+            padding: 24px;
+            min-height: calc(100vh - 80px);
+            background: #FFFFFF;
+        }
+
+        /* 欢迎页面 */
+        .welcome-page {
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .welcome-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            border-radius: 50%;
+            margin: 0 auto 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            box-shadow: 0 8px 32px rgba(0, 122, 255, 0.3);
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1C1C1E;
+            margin-bottom: 16px;
+        }
+
+        .welcome-subtitle {
+            font-size: 17px;
+            color: #636366;
+            margin-bottom: 48px;
+            line-height: 1.5;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+
+        .start-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+        }
+
+        /* 密码设置页面 */
+        .password-page {
+            display: none;
+            padding: 32px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 17px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E5E5EA;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: all 0.3s ease;
+            background: #FFFFFF;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        .form-input:valid {
+            border-color: #34C759;
+        }
+
+        .form-input:invalid:not(:placeholder-shown) {
+            border-color: #FF3B30;
+        }
+
+        /* 密码输入框包装器 */
+        .password-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-input-wrapper .form-input {
+            padding-right: 50px;
+        }
+
+        /* 密码切换按钮 */
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-toggle:hover {
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        .password-toggle:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .eye-icon {
+            font-size: 18px;
+            color: #8E8E93;
+            transition: all 0.3s ease;
+        }
+
+        .password-toggle:hover .eye-icon {
+            color: #007AFF;
+        }
+
+        .password-requirements {
+            font-size: 13px;
+            color: #8E8E93;
+            margin-top: 8px;
+        }
+
+        .next-btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .next-btn:hover {
+            background: #0056CC;
+        }
+
+        .next-btn:disabled {
+            background: #E5E5EA;
+            color: #8E8E93;
+            cursor: not-allowed;
+        }
+
+        /* 人脸识别页面 */
+        .face-recognition-page {
+            display: none;
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .face-scan-area {
+            width: 200px;
+            height: 200px;
+            border: 3px dashed #007AFF;
+            border-radius: 50%;
+            margin: 0 auto 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: rgba(0, 122, 255, 0.05);
+        }
+
+        .face-scan-icon {
+            font-size: 64px;
+            color: #007AFF;
+        }
+
+        .scanning {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+
+        .scan-progress {
+            width: 100%;
+            height: 8px;
+            background: #E5E5EA;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 24px 0;
+        }
+
+        .scan-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #007AFF, #5856D6);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .scan-text {
+            font-size: 17px;
+            color: #636366;
+            margin-bottom: 24px;
+        }
+
+        /* 设置完成页面 */
+        .setup-complete-page {
+            display: none;
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .success-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #34C759 0%, #30D158 100%);
+            border-radius: 50%;
+            margin: 0 auto 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            box-shadow: 0 8px 32px rgba(52, 199, 89, 0.3);
+        }
+
+        .complete-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1C1C1E;
+            margin-bottom: 16px;
+        }
+
+        .complete-subtitle {
+            font-size: 17px;
+            color: #636366;
+            margin-bottom: 48px;
+            line-height: 1.5;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            flex-direction: column;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .secondary-btn {
+            background: #F2F2F7;
+            color: #48484A;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .primary-btn:hover, .secondary-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 记忆保险箱主页面 */
+        .memory-safe-page {
+            display: none;
+            padding: 24px;
+        }
+
+        /* 缺省状态页面 */
+        .default-state {
+            text-align: center;
+            padding: 48px 24px;
+            background: linear-gradient(135deg, #F8F9FA 0%, #FFFFFF 100%);
+            border-radius: 20px;
+            border: 2px dashed #E5E5EA;
+            margin-bottom: 24px;
+        }
+
+        .default-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            opacity: 0.8;
+        }
+
+        .default-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1C1C1E;
+            margin-bottom: 12px;
+        }
+
+        .default-subtitle {
+            font-size: 16px;
+            color: #636366;
+            margin-bottom: 32px;
+        }
+
+        .default-content {
+            margin-bottom: 32px;
+        }
+
+        .default-description {
+            font-size: 15px;
+            color: #8E8E93;
+            margin-bottom: 20px;
+        }
+
+        .feature-list {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .feature-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            border: 1px solid #F2F2F7;
+            min-width: 80px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+        }
+
+        .feature-text {
+            font-size: 12px;
+            color: #8E8E93;
+            font-weight: 500;
+        }
+
+        .default-action-btn {
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 auto;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+
+        .default-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+        }
+
+        .default-action-btn:active {
+            transform: translateY(0);
+        }
+
+        .action-icon {
+            font-size: 20px;
+        }
+
+        /* 记忆列表样式 */
+        .memory-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 0 4px;
+        }
+
+        .list-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1C1C1E;
+        }
+
+        .list-count {
+            font-size: 14px;
+            color: #8E8E93;
+            background: #F2F2F7;
+            padding: 6px 12px;
+            border-radius: 12px;
+        }
+
+        .memory-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .memory-item {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #F2F2F7;
+            transition: all 0.3s ease;
+        }
+
+        .memory-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .memory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .memory-theme {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1C1C1E;
+            flex: 1;
+            margin-right: 12px;
+        }
+
+        .memory-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-btn {
+            color: #007AFF;
+        }
+
+        .edit-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        .delete-btn {
+            color: #FF3B30;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 59, 48, 0.1);
+        }
+
+        .memory-content {
+            font-size: 15px;
+            color: #636366;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            max-height: 80px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .memory-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .memory-date {
+            font-size: 13px;
+            color: #8E8E93;
+        }
+
+        .memory-media {
+            display: flex;
+            gap: 8px;
+        }
+
+        .media-indicator {
+            font-size: 14px;
+            color: #007AFF;
+            background: rgba(0, 122, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        /* 添加记忆页面 */
+        .add-memory-page {
+            display: none;
+            padding: 24px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1C1C1E;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: #8E8E93;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+            border: 1px solid #F2F2F7;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1C1C1E;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-icon {
+            font-size: 20px;
+        }
+
+        .theme-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E5E5EA;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: all 0.3s ease;
+            background: #FFFFFF;
+        }
+
+        .theme-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .text-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border: 2px solid #E5E5EA;
+            border-radius: 12px;
+            font-size: 17px;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+            background: #FFFFFF;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .content-input-wrapper {
+            position: relative;
+        }
+
+        .input-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .voice-btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn:hover {
+            background: #0056CC;
+            transform: scale(1.05);
+        }
+
+        .voice-btn.recording {
+            background: #FF3B30;
+            animation: pulse 1.5s infinite;
+        }
+
+        .voice-icon {
+            font-size: 18px;
+        }
+
+        .char-count {
+            font-size: 14px;
+            color: #8E8E93;
+        }
+
+        .media-upload-area {
+            border: 2px dashed #007AFF;
+            border-radius: 12px;
+            padding: 32px 16px;
+            text-align: center;
+            background: rgba(0, 122, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .media-upload-area:hover {
+            background: rgba(0, 122, 255, 0.1);
+            border-color: #0056CC;
+        }
+
+        .media-upload-area.dragover {
+            background: rgba(0, 122, 255, 0.15);
+            border-color: #0056CC;
+            transform: scale(1.02);
+        }
+
+        .media-preview {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 12px;
+        }
+
+        .media-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #F2F2F7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-item .remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(255, 59, 48, 0.9);
+            color: white;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            color: #007AFF;
+            margin-bottom: 12px;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            color: #48484A;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #8E8E93;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .audio-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E5E5EA;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: all 0.3s ease;
+            background: #FFFFFF;
+        }
+
+        .audio-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .cancel-btn {
+            background: #F2F2F7;
+            color: #48484A;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .save-btn:hover, .cancel-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .save-btn:disabled {
+            background: #E5E5EA;
+            color: #8E8E93;
+            cursor: not-allowed;
+            transform: none;
+        }
+            </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <button class="back-btn" onclick="goBack()">返回</button>
+            <h1 id="pageTitle">记忆保险箱</h1>
+            <div style="width: 60px;"></div>
+        </header>
+
+        <!-- 页面内容 -->
+        <main class="page-content">
+            <!-- 欢迎页面 -->
+            <div id="welcomePage" class="welcome-page">
+                <div class="welcome-icon">🔒</div>
+                <h1 class="welcome-title">欢迎使用记忆保险箱</h1>
+                <p class="welcome-subtitle">为您的私密记忆提供安全保护<br>设置密码和人脸识别，开启安全之旅</p>
+                <button class="start-btn" onclick="startSetup()">开始设置</button>
+            </div>
+
+            <!-- 密码设置页面 -->
+            <div id="passwordPage" class="password-page">
+                <h2 class="welcome-title" style="text-align: center; margin-bottom: 32px;">设置安全密码</h2>
+                <div class="form-group">
+                    <label class="form-label">请输入密码</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="passwordInput" class="form-input" placeholder="请输入6-16位密码" maxlength="16">
+                        <button type="button" class="password-toggle" onclick="togglePassword('passwordInput')">
+                            <span class="eye-icon">👁️</span>
+                        </button>
+                    </div>
+                    <div class="password-requirements">密码要求：6-16位，包含数字和字母</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">确认密码</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="confirmPasswordInput" class="form-input" placeholder="请再次输入密码" maxlength="16">
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPasswordInput')">
+                            <span class="eye-icon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+                <button id="nextBtn" class="next-btn" onclick="setPassword()" disabled>下一步</button>
+            </div>
+
+            <!-- 人脸识别页面 -->
+            <div id="faceRecognitionPage" class="face-recognition-page">
+                <h2 class="welcome-title" style="margin-bottom: 32px;">设置人脸识别</h2>
+                <div class="face-scan-area" id="faceScanArea">
+                    <div class="face-scan-icon">👤</div>
+                </div>
+                <div class="scan-text" id="scanText">请将脸部对准扫描区域</div>
+                <div class="scan-progress">
+                    <div class="scan-fill" id="scanFill"></div>
+                </div>
+                <button class="start-btn" onclick="startFaceScan()">开始扫描</button>
+            </div>
+
+            <!-- 设置完成页面 -->
+            <div id="setupCompletePage" class="setup-complete-page">
+                <div class="success-icon">✅</div>
+                <h1 class="complete-title">设置完成！</h1>
+                <p class="complete-subtitle">您的记忆保险箱已准备就绪<br>现在可以安全地存储私密记忆了</p>
+                <div class="action-buttons">
+                    <button class="primary-btn" onclick="enterMemorySafe()">进入记忆保险箱</button>
+                    <button class="secondary-btn" onclick="goHome()">返回首页</button>
+                </div>
+            </div>
+
+                         <!-- 记忆保险箱主页面 -->
+             <div id="memorySafePage" class="memory-safe-page">
+                 <div class="default-state">
+                     <div class="default-icon">🔒</div>
+                     <h1 class="default-title">记忆保险箱</h1>
+                     <p class="default-subtitle">安全存储您的私密记忆</p>
+                     
+                     <div class="default-content">
+                         <p class="default-description">这里可以安全地存储您的私密记忆，包括：</p>
+                         <div class="feature-list">
+                             <div class="feature-item">
+                                 <span class="feature-icon">📝</span>
+                                 <span class="feature-text">文字记录</span>
+                             </div>
+                             <div class="feature-item">
+                                 <span class="feature-icon">🎵</span>
+                                 <span class="feature-text">音频保存</span>
+                             </div>
+                             <div class="feature-item">
+                                 <span class="feature-icon">📷</span>
+                                 <span class="feature-text">照片视频</span>
+                             </div>
+                         </div>
+                     </div>
+                     
+                     <button class="default-action-btn" onclick="addMemory()">
+                         <span class="action-icon">✨</span>
+                         <span>开始添加记忆</span>
+                     </button>
+                 </div>
+
+                                   <div id="memoryList" style="display: none;">
+                      <div class="memory-list-header">
+                          <h3 class="list-title">我的私密记忆</h3>
+                          <div class="list-count" id="listCount">0 条记忆</div>
+                      </div>
+                      <div class="memory-items" id="memoryItems">
+                          <!-- 记忆项目将在这里动态生成 -->
+                      </div>
+                  </div>
+             </div>
+
+                         <!-- 添加记忆页面 -->
+             <div id="addMemoryPage" class="add-memory-page">
+                 <div class="page-header">
+                     <h1 class="page-title">添加私密记忆</h1>
+                     <p class="page-subtitle">记录您的重要时刻和私密想法</p>
+                 </div>
+
+                 <div class="input-section">
+                     <div class="section-title">
+                         <span class="section-icon">📝</span>
+                         <span>记忆主题</span>
+                     </div>
+                     <input 
+                         type="text" 
+                         id="memoryTheme" 
+                         class="theme-input" 
+                         placeholder="请输入记忆主题..."
+                         maxlength="50"
+                     >
+                 </div>
+
+                 <div class="input-section">
+                     <div class="section-title">
+                         <span class="section-icon">💭</span>
+                         <span>记忆内容</span>
+                     </div>
+                     <div class="content-input-wrapper">
+                         <textarea 
+                             id="memoryContent" 
+                             class="text-input" 
+                             placeholder="请输入您的私密记忆内容..."
+                             maxlength="1000"
+                         ></textarea>
+                         <div class="input-actions">
+                             <button class="voice-btn" onclick="toggleVoiceInput()" id="voiceBtn">
+                                 <span class="voice-icon">🎤</span>
+                             </button>
+                             <div class="char-count" id="charCount">0/1000</div>
+                         </div>
+                     </div>
+                 </div>
+
+                 <div class="input-section">
+                     <div class="section-title">
+                         <span class="section-icon">📷</span>
+                         <span>照片/视频</span>
+                     </div>
+                     <div class="media-upload-area" onclick="document.getElementById('mediaFile').click()">
+                         <div class="upload-icon">📸</div>
+                         <div class="upload-text">点击上传照片或视频</div>
+                         <div class="upload-hint">支持 JPG, PNG, MP4, MOV 等格式</div>
+                     </div>
+                     <input 
+                         type="file" 
+                         id="mediaFile" 
+                         class="file-input" 
+                         accept="image/*,video/*"
+                         multiple
+                     >
+                     <div id="mediaPreview" class="media-preview"></div>
+                 </div>
+
+                 <div class="action-buttons">
+                     <button class="cancel-btn" onclick="cancelAddMemory()">取消</button>
+                     <button id="saveMemoryBtn" class="save-btn" onclick="saveMemory()" disabled>保存记忆</button>
+                 </div>
+             </div>
+        </main>
+    </div>
+
+    <script>
+        // 页面状态管理
+        let currentPage = 'welcome';
+        let isSetupComplete = false;
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定密码输入事件
+            const passwordInput = document.getElementById('passwordInput');
+            const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+            
+            if (passwordInput) {
+                passwordInput.addEventListener('input', validatePassword);
+            }
+            if (confirmPasswordInput) {
+                confirmPasswordInput.addEventListener('input', validatePassword);
+            }
+
+            // 初始化文件拖拽功能
+            initFileDragAndDrop();
+        });
+
+        // 初始化文件拖拽功能
+        function initFileDragAndDrop() {
+            const uploadAreas = document.querySelectorAll('.media-upload-area');
+            
+            uploadAreas.forEach(area => {
+                area.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+                
+                area.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                });
+                
+                area.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        // 处理媒体文件拖拽
+                        const mediaInput = document.getElementById('mediaFile');
+                        mediaInput.files = files;
+                        handleMediaUpload({ target: mediaInput });
+                    }
+                });
+            });
+        }
+
+
+
+        // 开始设置流程
+        function startSetup() {
+            console.log('开始设置流程');
+            currentPage = 'password';
+            showPage('passwordPage');
+            document.getElementById('pageTitle').textContent = '设置密码';
+            
+            // 确保密码输入框获得焦点
+            setTimeout(() => {
+                const passwordInput = document.getElementById('passwordInput');
+                if (passwordInput) {
+                    passwordInput.focus();
+                }
+            }, 100);
+        }
+
+        // 显示页面
+        function showPage(pageId) {
+            console.log('切换到页面:', pageId);
+            
+            // 隐藏所有页面
+            const pages = ['welcomePage', 'passwordPage', 'faceRecognitionPage', 'setupCompletePage', 'memorySafePage', 'addMemoryPage'];
+            pages.forEach(page => {
+                const pageElement = document.getElementById(page);
+                if (pageElement) {
+                    pageElement.style.display = 'none';
+                }
+            });
+            
+            // 显示指定页面
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+                console.log('页面显示成功:', pageId);
+            } else {
+                console.error('页面不存在:', pageId);
+            }
+        }
+
+        // 切换密码显示/隐藏
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const toggleBtn = input.nextElementSibling;
+            const eyeIcon = toggleBtn.querySelector('.eye-icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeIcon.textContent = '🙈';
+                eyeIcon.style.color = '#007AFF';
+            } else {
+                input.type = 'password';
+                eyeIcon.textContent = '👁️';
+                eyeIcon.style.color = '#8E8E93';
+            }
+        }
+
+        // 验证密码
+        function validatePassword() {
+            const password = document.getElementById('passwordInput').value;
+            const confirmPassword = document.getElementById('confirmPasswordInput').value;
+            const nextBtn = document.getElementById('nextBtn');
+            
+            const isValid = password.length >= 6 && 
+                           password.length <= 16 && 
+                           /[0-9]/.test(password) && 
+                           /[a-zA-Z]/.test(password) && 
+                           password === confirmPassword;
+            
+            nextBtn.disabled = !isValid;
+        }
+
+        // 设置密码
+        function setPassword() {
+            const password = document.getElementById('passwordInput').value;
+            localStorage.setItem('memorySafePassword', password);
+            
+            currentPage = 'face';
+            showPage('faceRecognitionPage');
+            document.getElementById('pageTitle').textContent = '人脸识别';
+        }
+
+        // 开始人脸扫描
+        function startFaceScan() {
+            const scanArea = document.getElementById('faceScanArea');
+            const scanText = document.getElementById('scanText');
+            const scanFill = document.getElementById('scanFill');
+            
+            // 开始扫描动画
+            scanArea.classList.add('scanning');
+            scanText.textContent = '正在扫描...';
+            
+            let progress = 0;
+            const scanInterval = setInterval(() => {
+                progress += Math.random() * 20;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(scanInterval);
+                    
+                    // 扫描完成
+                    setTimeout(() => {
+                        scanArea.classList.remove('scanning');
+                        scanText.textContent = '扫描完成！';
+                        scanFill.style.width = '100%';
+                        
+                        // 模拟80%成功率
+                        if (Math.random() < 0.8) {
+                            setTimeout(() => {
+                                completeSetup();
+                            }, 1000);
+                        } else {
+                            scanText.textContent = '识别失败，请重试';
+                            scanArea.classList.remove('scanning');
+                            scanFill.style.width = '0%';
+                        }
+                    }, 500);
+                }
+                scanFill.style.width = progress + '%';
+            }, 200);
+        }
+
+        // 完成设置
+        function completeSetup() {
+            localStorage.setItem('memorySafeSetup', 'true');
+            isSetupComplete = true;
+            
+            currentPage = 'complete';
+            showPage('setupCompletePage');
+            document.getElementById('pageTitle').textContent = '设置完成';
+        }
+
+        // 进入记忆保险箱
+        function enterMemorySafe() {
+            currentPage = 'memorySafe';
+            showPage('memorySafePage');
+            document.getElementById('pageTitle').textContent = '我的记忆保险箱';
+            updateMemorySafeStats();
+        }
+
+        // 添加记忆
+        function addMemory() {
+            currentPage = 'addMemory';
+            showPage('addMemoryPage');
+            document.getElementById('pageTitle').textContent = '添加私密记忆';
+            
+            // 清空表单
+            document.getElementById('memoryTheme').value = '';
+            document.getElementById('memoryContent').value = '';
+            document.getElementById('mediaFile').value = '';
+            document.getElementById('saveMemoryBtn').textContent = '保存记忆';
+            document.getElementById('saveMemoryBtn').disabled = true;
+            
+            // 清空媒体预览
+            const mediaPreview = document.getElementById('mediaPreview');
+            if (mediaPreview) {
+                mediaPreview.innerHTML = '';
+            }
+            
+            // 重置字符计数
+            const charCount = document.getElementById('charCount');
+            if (charCount) {
+                charCount.textContent = '0/1000';
+            }
+            
+            // 清除编辑状态
+            localStorage.removeItem('editingMemoryId');
+            
+            // 绑定输入事件
+            const memoryContent = document.getElementById('memoryContent');
+            const memoryTheme = document.getElementById('memoryTheme');
+            const saveBtn = document.getElementById('saveMemoryBtn');
+            
+            if (memoryContent) {
+                memoryContent.addEventListener('input', validateMemoryForm);
+                memoryContent.addEventListener('input', updateCharCount);
+            }
+            if (memoryTheme) {
+                memoryTheme.addEventListener('input', validateMemoryForm);
+            }
+            
+            // 初始化媒体文件上传
+            initMediaUpload();
+        }
+
+        // 验证记忆表单
+        function validateMemoryForm() {
+            const memoryContent = document.getElementById('memoryContent').value;
+            const memoryTheme = document.getElementById('memoryTheme').value;
+            const saveBtn = document.getElementById('saveMemoryBtn');
+            
+            const isValid = memoryContent.trim().length > 0 && memoryTheme.trim().length > 0;
+            saveBtn.disabled = !isValid;
+        }
+
+        // 更新字符计数
+        function updateCharCount() {
+            const memoryContent = document.getElementById('memoryContent').value;
+            const charCount = document.getElementById('charCount');
+            charCount.textContent = `${memoryContent.length}/1000`;
+        }
+
+        // 切换语音输入
+        function toggleVoiceInput() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceIcon = voiceBtn.querySelector('.voice-icon');
+            
+            if (voiceBtn.classList.contains('recording')) {
+                // 停止录音
+                stopVoiceRecording();
+                voiceBtn.classList.remove('recording');
+                voiceIcon.textContent = '🎤';
+            } else {
+                // 开始录音
+                startVoiceRecording();
+                voiceBtn.classList.add('recording');
+                voiceIcon.textContent = '⏹️';
+            }
+        }
+
+        // 开始语音录音
+        function startVoiceRecording() {
+            // 模拟语音录音功能
+            console.log('开始语音录音...');
+            // 这里可以集成真实的语音识别API
+        }
+
+        // 停止语音录音
+        function stopVoiceRecording() {
+            // 模拟停止录音
+            console.log('停止语音录音...');
+            // 这里可以处理录音结果
+        }
+
+        // 初始化媒体文件上传
+        function initMediaUpload() {
+            const mediaFile = document.getElementById('mediaFile');
+            mediaFile.addEventListener('change', handleMediaUpload);
+        }
+
+        // 处理媒体文件上传
+        function handleMediaUpload(event) {
+            const files = event.target.files;
+            const mediaPreview = document.getElementById('mediaPreview');
+            
+            if (files.length > 0) {
+                mediaPreview.innerHTML = '';
+                
+                Array.from(files).forEach((file, index) => {
+                    const mediaItem = document.createElement('div');
+                    mediaItem.className = 'media-item';
+                    
+                    if (file.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = URL.createObjectURL(file);
+                        mediaItem.appendChild(img);
+                    } else if (file.type.startsWith('video/')) {
+                        const video = document.createElement('video');
+                        video.src = URL.createObjectURL(file);
+                        video.controls = true;
+                        mediaItem.appendChild(video);
+                    }
+                    
+                    // 添加删除按钮
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-btn';
+                    removeBtn.innerHTML = '×';
+                    removeBtn.onclick = () => removeMediaItem(index);
+                    mediaItem.appendChild(removeBtn);
+                    
+                    mediaPreview.appendChild(mediaItem);
+                });
+            }
+        }
+
+        // 删除媒体项目
+        function removeMediaItem(index) {
+            const mediaPreview = document.getElementById('mediaPreview');
+            const mediaItems = mediaPreview.querySelectorAll('.media-item');
+            
+            if (mediaItems[index]) {
+                mediaItems[index].remove();
+            }
+        }
+
+        // 保存记忆
+        function saveMemory() {
+            const memoryTheme = document.getElementById('memoryTheme').value;
+            const memoryContent = document.getElementById('memoryContent').value;
+            const mediaFiles = document.getElementById('mediaFile').files;
+            
+            if (!memoryTheme.trim()) {
+                alert('请输入记忆主题');
+                return;
+            }
+            
+            if (!memoryContent.trim()) {
+                alert('请输入记忆内容');
+                return;
+            }
+            
+            const memories = JSON.parse(localStorage.getItem('privateMemories') || '[]');
+            const editingMemoryId = localStorage.getItem('editingMemoryId');
+            
+            if (editingMemoryId) {
+                // 编辑现有记忆
+                const memoryIndex = memories.findIndex(m => m.id === parseInt(editingMemoryId));
+                if (memoryIndex !== -1) {
+                    memories[memoryIndex] = {
+                        ...memories[memoryIndex],
+                        theme: memoryTheme.trim(),
+                        content: memoryContent.trim(),
+                        mediaFiles: Array.from(mediaFiles).map(file => file.name),
+                        updatedAt: new Date().toISOString()
+                    };
+                    
+                    localStorage.setItem('privateMemories', JSON.stringify(memories));
+                    localStorage.removeItem('editingMemoryId');
+                    
+                    alert('记忆更新成功！');
+                }
+            } else {
+                // 创建新记忆
+                const memory = {
+                    id: Date.now(),
+                    theme: memoryTheme.trim(),
+                    content: memoryContent.trim(),
+                    mediaFiles: Array.from(mediaFiles).map(file => file.name),
+                    createdAt: new Date().toISOString(),
+                    type: 'private'
+                };
+                
+                memories.push(memory);
+                localStorage.setItem('privateMemories', JSON.stringify(memories));
+                
+                alert('记忆保存成功！');
+            }
+            
+            // 返回记忆保险箱页面
+            currentPage = 'memorySafe';
+            showPage('memorySafePage');
+            document.getElementById('pageTitle').textContent = '我的记忆保险箱';
+            updateMemorySafeStats();
+        }
+
+        // 取消添加记忆
+        function cancelAddMemory() {
+            // 清空表单
+            document.getElementById('memoryTheme').value = '';
+            document.getElementById('memoryContent').value = '';
+            document.getElementById('mediaFile').value = '';
+            document.getElementById('saveMemoryBtn').disabled = true;
+            
+            // 清空媒体预览
+            const mediaPreview = document.getElementById('mediaPreview');
+            if (mediaPreview) {
+                mediaPreview.innerHTML = '';
+            }
+            
+            // 重置字符计数
+            const charCount = document.getElementById('charCount');
+            if (charCount) {
+                charCount.textContent = '0/1000';
+            }
+            
+            // 重置保存按钮文本
+            document.getElementById('saveMemoryBtn').textContent = '保存记忆';
+            
+            // 清除编辑状态
+            localStorage.removeItem('editingMemoryId');
+            
+            // 返回记忆保险箱页面
+            currentPage = 'memorySafe';
+            showPage('memorySafePage');
+            document.getElementById('pageTitle').textContent = '我的记忆保险箱';
+        }
+
+        // 更新记忆保险箱状态
+        function updateMemorySafeStats() {
+            const memories = JSON.parse(localStorage.getItem('privateMemories') || '[]');
+            const memoryCount = memories.length;
+
+            // 根据是否有记忆显示不同状态
+            if (memoryCount === 0) {
+                // 保持缺省状态显示
+                document.getElementById('memoryList').style.display = 'none';
+            } else {
+                // 显示记忆列表
+                document.getElementById('memoryList').style.display = 'block';
+                // 生成记忆列表
+                generateMemoryList(memories);
+            }
+        }
+
+        // 生成记忆列表
+        function generateMemoryList(memories) {
+            const memoryItems = document.getElementById('memoryItems');
+            const listCount = document.getElementById('listCount');
+            
+            // 更新计数
+            listCount.textContent = `${memories.length} 条记忆`;
+            
+            // 清空现有列表
+            memoryItems.innerHTML = '';
+            
+            // 按创建时间倒序排列
+            const sortedMemories = memories.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            // 生成记忆项目
+            sortedMemories.forEach((memory, index) => {
+                const memoryItem = createMemoryItem(memory, index);
+                memoryItems.appendChild(memoryItem);
+            });
+        }
+
+        // 创建记忆项目
+        function createMemoryItem(memory, index) {
+            const memoryItem = document.createElement('div');
+            memoryItem.className = 'memory-item';
+            memoryItem.dataset.memoryId = memory.id;
+            
+            // 格式化日期
+            const date = new Date(memory.createdAt);
+            const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            
+            // 检查是否有媒体文件
+            const hasMedia = memory.mediaFiles && memory.mediaFiles.length > 0;
+            
+            memoryItem.innerHTML = `
+                <div class="memory-header">
+                    <div class="memory-theme">${memory.theme}</div>
+                    <div class="memory-actions">
+                        <button class="action-btn edit-btn" onclick="editMemory(${memory.id})" title="编辑">
+                            ✏️
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteMemory(${memory.id})" title="删除">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+                <div class="memory-content">${memory.content}</div>
+                <div class="memory-footer">
+                    <div class="memory-date">${formattedDate}</div>
+                    <div class="memory-media">
+                        ${hasMedia ? `<span class="media-indicator">📷 ${memory.mediaFiles.length} 个文件</span>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            return memoryItem;
+        }
+
+        // 编辑记忆
+        function editMemory(memoryId) {
+            const memories = JSON.parse(localStorage.getItem('privateMemories') || '[]');
+            const memory = memories.find(m => m.id === memoryId);
+            
+            if (memory) {
+                // 存储要编辑的记忆ID
+                localStorage.setItem('editingMemoryId', memoryId);
+                
+                // 跳转到编辑页面
+                currentPage = 'addMemory';
+                showPage('addMemoryPage');
+                document.getElementById('pageTitle').textContent = '编辑私密记忆';
+                
+                // 填充表单数据
+                document.getElementById('memoryTheme').value = memory.theme;
+                document.getElementById('memoryContent').value = memory.content;
+                document.getElementById('charCount').textContent = `${memory.content.length}/1000`;
+                
+                // 更新保存按钮文本
+                document.getElementById('saveMemoryBtn').textContent = '更新记忆';
+                
+                // 初始化媒体文件上传
+                initMediaUpload();
+            }
+        }
+
+        // 删除记忆
+        function deleteMemory(memoryId) {
+            if (confirm('确定要删除这条记忆吗？删除后无法恢复。')) {
+                const memories = JSON.parse(localStorage.getItem('privateMemories') || '[]');
+                const updatedMemories = memories.filter(m => m.id !== memoryId);
+                
+                localStorage.setItem('privateMemories', JSON.stringify(updatedMemories));
+                
+                // 更新显示
+                updateMemorySafeStats();
+                
+                // 如果没有记忆了，隐藏列表
+                if (updatedMemories.length === 0) {
+                    document.getElementById('memoryList').style.display = 'none';
+                }
+            }
+        }
+
+        // 返回首页
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        // 返回上一页
+        function goBack() {
+            switch (currentPage) {
+                case 'password':
+                    currentPage = 'welcome';
+                    showPage('welcomePage');
+                    document.getElementById('pageTitle').textContent = '记忆保险箱';
+                    break;
+                case 'face':
+                    currentPage = 'password';
+                    showPage('passwordPage');
+                    document.getElementById('pageTitle').textContent = '设置密码';
+                    break;
+                case 'complete':
+                    currentPage = 'face';
+                    showPage('faceRecognitionPage');
+                    document.getElementById('pageTitle').textContent = '人脸识别';
+                    break;
+                case 'memorySafe':
+                    currentPage = 'complete';
+                    showPage('setupCompletePage');
+                    document.getElementById('pageTitle').textContent = '设置完成';
+                    break;
+                case 'addMemory':
+                    currentPage = 'memorySafe';
+                    showPage('memorySafePage');
+                    document.getElementById('pageTitle').textContent = '我的记忆保险箱';
+                    break;
+                default:
+                    window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

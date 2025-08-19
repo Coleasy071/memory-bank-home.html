@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>设置生物识别</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#007AFF',
+                        secondary: '#5856D6',
+                        accent: '#FF9500',
+                        success: '#34C759',
+                        warning: '#FF9500',
+                        error: '#FF3B30',
+                        background: '#F2F2F7',
+                        surface: '#FFFFFF',
+                        surfaceSecondary: '#F9F9F9',
+                        gray: {
+                            50: '#F2F2F7',
+                            100: '#E5E5EA',
+                            200: '#D1D1D6',
+                            300: '#C7C7CC',
+                            400: '#8E8E93',
+                            500: '#636366',
+                            600: '#48484A',
+                            700: '#3A3A3C',
+                            800: '#2C2C2E',
+                            900: '#1C1C1E'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                    spacing: {
+                        'xs': '4px',
+                        'sm': '8px',
+                        'md': '16px',
+                        'lg': '24px',
+                        'xl': '32px',
+                        '2xl': '48px'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'scale-in': 'scaleIn 0.4s ease-out',
+                        'pulse-gentle': 'pulseGentle 2s ease-in-out infinite',
+                        'progress-fill': 'progressFill 2s ease-out',
+                        'verification-scan': 'verificationScan 3s linear infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        pulseGentle: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.05)', opacity: '0.8' }
+                        },
+                        progressFill: {
+                            '0%': { width: '0%' },
+                            '100%': { width: '100%' }
+                        },
+                        verificationScan: {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-bounce {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .btn-bounce:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(0, 122, 255, 0.15);
+            }
+            .btn-bounce:active {
+                transform: scale(0.95);
+            }
+            .step-active {
+                border-color: theme('colors.primary');
+                background-color: theme('colors.primary');
+                color: white;
+                box-shadow: 0 4px 16px rgba(0, 122, 255, 0.2);
+            }
+            .step-line-active {
+                background: linear-gradient(90deg, theme('colors.primary'), theme('colors.secondary'));
+            }
+            .verification-ring {
+                background: conic-gradient(from 0deg, theme('colors.primary') 0deg, transparent 360deg);
+                animation: verificationScan 3s linear infinite;
+            }
+            .progress-fill {
+                background: linear-gradient(90deg, theme('colors.primary'), theme('colors.secondary'));
+                animation: progressFill 2s ease-out;
+            }
+            .card-hover {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .card-hover:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            }
+            .card-hover:active {
+                transform: scale(0.98);
+            }
+        }
+    </style>
+</head>
+<body class="bg-white font-sans text-gray-800 min-h-screen">
+    <!-- 顶部导航 -->
+    <div class="bg-surface shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-6 max-w-[430px]">
+            <div class="flex justify-between items-center h-16">
+                <button id="skip-btn" class="text-gray-500 p-2 btn-bounce text-sm font-medium hover:text-gray-700 transition-colors">
+                    跳过
+                </button>
+                <h1 class="text-xl font-semibold text-gray-900">设置安全验证</h1>
+                <button id="reset-btn" class="text-primary p-2 btn-bounce text-sm font-medium hover:text-primary/80 transition-colors" title="重置演示">
+                    <i class="fa fa-refresh"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置步骤指示器 -->
+    <div class="container mx-auto px-6 py-8 max-w-[430px]">
+        <div class="flex items-center justify-center mb-12">
+            <div class="flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full border-2 step-active flex items-center justify-center font-semibold text-lg transition-all duration-500">1</div>
+                <div class="w-24 h-1 bg-gray-200 mt-2 mb-2 step-line-active rounded-full transition-all duration-500"></div>
+                <div class="w-10 h-10 rounded-full border-2 border-gray-300 flex items-center justify-center font-medium text-gray-500 transition-all duration-500">2</div>
+            </div>
+        </div>
+
+        <!-- 步骤内容区域 -->
+        <div id="step-container" class="max-w-md mx-auto">
+            <!-- 步骤1：选择验证方式 -->
+            <div id="step-1" class="animate-fade-in">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-900">选择验证方式</h2>
+                    <p class="text-gray-600 text-base leading-relaxed">设置一种生物识别方式，保护您的珍贵回忆</p>
+                </div>
+
+                <div class="space-y-6">
+                    <button id="face-btn" class="w-full bg-surface border-2 border-gray-200 rounded-xl p-6 flex items-center justify-between card-hover hover:border-primary transition-all duration-300">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-primary mr-4">
+                                <i class="fa fa-user text-2xl"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-1">人脸识别</h3>
+                                <p class="text-gray-500 text-sm">使用摄像头进行面部识别</p>
+                            </div>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 text-lg"></i>
+                    </button>
+
+                    <button id="fingerprint-btn" class="w-full bg-surface border-2 border-gray-200 rounded-xl p-6 flex items-center justify-between card-hover hover:border-primary transition-all duration-300">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600 mr-4">
+                                <i class="fa fa-fingerprint text-2xl"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-1">指纹识别</h3>
+                                <p class="text-gray-500 text-sm">使用指纹传感器进行验证</p>
+                            </div>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤2：验证设置 (默认隐藏) -->
+            <div id="step-2" class="hidden animate-fade-in">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-900" id="verification-title">正在验证人脸</h2>
+                    <p class="text-gray-600 text-base leading-relaxed" id="verification-desc">请将面部对准摄像头，保持光线充足</p>
+                </div>
+
+                <div class="flex justify-center mb-8">
+                    <div id="verification-animation" class="w-48 h-48 rounded-full border-4 border-primary/20 flex items-center justify-center relative bg-gradient-to-br from-primary/5 to-secondary/5">
+                        <!-- 使用不同图标表示不同验证方式 -->
+                        <i id="verification-icon" class="fa fa-user text-6xl text-primary/60"></i>
+                        <!-- 扫描动画 -->
+                        <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary verification-ring"></div>
+                        <!-- 脉冲环 -->
+                        <div class="absolute inset-2 rounded-full border-2 border-primary/30 animate-pulse-gentle"></div>
+                    </div>
+                </div>
+
+                <div class="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
+                    <div id="verification-progress" class="progress-fill h-3 rounded-full w-0 transition-all duration-1000"></div>
+                </div>
+
+                <p class="text-center text-gray-500 text-sm font-medium" id="verification-status">正在验证中...</p>
+            </div>
+        </div>
+    </div>
+           
+            </p>
+        </div>
+    </div>
+
+    <!-- 底部操作按钮 -->
+    <div class="fixed bottom-0 left-0 right-0 bg-surface p-6 shadow-inner max-w-[430px] mx-auto">
+        <button id="next-btn" class="w-full bg-primary text-white py-4 rounded-xl font-semibold text-lg btn-bounce disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed transition-all duration-300" disabled>
+            下一步
+        </button>
+    </div>
+
+    <script>
+        // DOM元素
+        const skipBtn = document.getElementById('skip-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const faceBtn = document.getElementById('face-btn');
+        const fingerprintBtn = document.getElementById('fingerprint-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const stepContainer = document.getElementById('step-container');
+        const step1 = document.getElementById('step-1');
+        const step2 = document.getElementById('step-2');
+        const verificationTitle = document.getElementById('verification-title');
+        const verificationDesc = document.getElementById('verification-desc');
+        const verificationIcon = document.getElementById('verification-icon');
+        const verificationProgress = document.getElementById('verification-progress');
+        const verificationStatus = document.getElementById('verification-status');
+        const stepLine = document.querySelector('.step-line-active');
+        const stepCircles = document.querySelectorAll('.step-active,.border-gray-300');
+
+        // 变量
+        let selectedMethod = null;
+        let currentStep = 1;
+
+        // 选择验证方式
+        faceBtn.addEventListener('click', () => {
+            selectedMethod = 'face';
+            updateButtonStates(faceBtn, fingerprintBtn);
+            enableNextButton();
+        });
+
+        fingerprintBtn.addEventListener('click', () => {
+            selectedMethod = 'fingerprint';
+            updateButtonStates(fingerprintBtn, faceBtn);
+            enableNextButton();
+        });
+
+        // 更新按钮状态
+        function updateButtonStates(selectedBtn, unselectedBtn) {
+            selectedBtn.classList.add('border-primary', 'bg-primary/5');
+            selectedBtn.classList.remove('border-gray-200');
+            unselectedBtn.classList.remove('border-primary', 'bg-primary/5');
+            unselectedBtn.classList.add('border-gray-200');
+        }
+
+        // 启用下一步按钮
+        function enableNextButton() {
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('bg-gray-300', 'text-gray-500');
+            nextBtn.classList.add('bg-primary');
+        }
+
+        // 下一步按钮
+        nextBtn.addEventListener('click', () => {
+            if (currentStep === 1 && selectedMethod) {
+                // 切换到步骤2
+                currentStep = 2;
+                step1.classList.add('hidden');
+                step2.classList.remove('hidden');
+
+                // 更新步骤指示器
+                updateStepIndicator();
+
+                // 根据选择的验证方式更新UI
+                updateVerificationUI();
+
+                // 开始验证动画
+                simulateVerification();
+            } else if (currentStep === 2) {
+                // 完成设置，保存状态
+                completeSetup();
+            }
+        });
+
+        // 更新步骤指示器
+        function updateStepIndicator() {
+            stepCircles[0].classList.remove('step-active');
+            stepCircles[0].classList.add('border-primary', 'text-primary');
+            stepCircles[0].classList.remove('bg-primary');
+            
+            stepCircles[1].classList.add('step-active');
+            stepCircles[1].classList.remove('border-gray-300', 'text-gray-500');
+        }
+
+        // 更新验证UI
+        function updateVerificationUI() {
+            if (selectedMethod === 'face') {
+                verificationTitle.textContent = '正在验证人脸';
+                verificationDesc.textContent = '请将面部对准摄像头，保持光线充足';
+                verificationIcon.className = 'fa fa-user text-6xl text-primary/60';
+            } else {
+                verificationTitle.textContent = '正在验证指纹';
+                verificationDesc.textContent = '请将手指放在指纹传感器上';
+                verificationIcon.className = 'fa fa-fingerprint text-6xl text-primary/60';
+            }
+        }
+
+        // 完成设置
+        function completeSetup() {
+            localStorage.setItem('biometricSetup', 'completed');
+            localStorage.setItem('biometricMethod', selectedMethod);
+            localStorage.setItem('biometricSetupTime', new Date().toISOString());
+            
+            // 显示成功状态
+            verificationStatus.textContent = '验证成功！';
+            verificationStatus.classList.add('text-success', 'font-semibold');
+            
+            // 延迟跳转，让用户看到成功状态
+            setTimeout(() => {
+                window.location.href = 'memory-safe.html';
+            }, 1000);
+        }
+
+        // 跳过按钮
+        skipBtn.addEventListener('click', () => {
+            if (confirm('跳过安全设置将降低您记忆数据的安全性，确定要跳过吗？')) {
+                localStorage.setItem('biometricSetup', 'skipped');
+                localStorage.setItem('biometricSetupTime', new Date().toISOString());
+                window.location.href = 'memory-safe.html';
+            }
+        });
+
+        // 重置按钮（演示用）
+        resetBtn.addEventListener('click', () => {
+            if (confirm('确定要重置演示流程吗？这将清除当前进度。')) {
+                resetPageState();
+            }
+        });
+
+        // 模拟验证过程
+        function simulateVerification() {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15 + 5; // 5-20的随机增量
+                if (progress > 100) progress = 100;
+                
+                verificationProgress.style.width = `${progress}%`;
+
+                // 更新状态文本
+                updateVerificationStatus(progress);
+
+                // 完成验证
+                if (progress === 100) {
+                    clearInterval(interval);
+                    verificationComplete();
+                }
+            }, 600);
+        }
+
+        // 更新验证状态
+        function updateVerificationStatus(progress) {
+            if (progress < 25) {
+                verificationStatus.textContent = '正在获取图像...';
+            } else if (progress < 50) {
+                verificationStatus.textContent = '正在分析特征...';
+            } else if (progress < 75) {
+                verificationStatus.textContent = '正在匹配数据...';
+            } else if (progress < 100) {
+                verificationStatus.textContent = '验证即将完成...';
+            }
+        }
+
+        // 验证完成
+        function verificationComplete() {
+            verificationStatus.textContent = '验证成功！';
+            verificationStatus.classList.add('text-success', 'font-semibold');
+            
+            // 更新按钮
+            nextBtn.textContent = '完成设置';
+            nextBtn.classList.remove('bg-primary');
+            nextBtn.classList.add('bg-success');
+            
+            // 停止扫描动画
+            const verificationAnimation = document.getElementById('verification-animation');
+            verificationAnimation.classList.remove('verification-ring');
+        }
+
+        // 重置页面状态函数
+        function resetPageState() {
+            // 重置页面状态
+            currentStep = 1;
+            selectedMethod = null;
+            
+            // 重置按钮状态
+            nextBtn.disabled = true;
+            nextBtn.classList.add('bg-gray-300', 'text-gray-500');
+            nextBtn.classList.remove('bg-primary');
+            nextBtn.textContent = '下一步';
+            
+            // 重置选择按钮状态
+            faceBtn.classList.remove('border-primary', 'bg-primary/5');
+            faceBtn.classList.add('border-gray-200');
+            fingerprintBtn.classList.remove('border-primary', 'bg-primary/5');
+            fingerprintBtn.classList.add('border-gray-200');
+            
+            // 重置步骤指示器
+            stepCircles[0].classList.add('step-active');
+            stepCircles[0].classList.remove('border-primary', 'text-primary');
+            stepCircles[1].classList.remove('step-active');
+            stepCircles[1].classList.add('border-gray-300', 'text-gray-500');
+            
+            // 显示第一步
+            step1.classList.remove('hidden');
+            step2.classList.add('hidden');
+            
+            // 重置验证状态
+            verificationProgress.style.width = '0%';
+            verificationStatus.textContent = '正在验证中...';
+            verificationStatus.classList.remove('text-success', 'font-semibold');
+            
+            // 重置验证动画
+            const verificationAnimation = document.getElementById('verification-animation');
+            verificationAnimation.classList.add('verification-ring');
+            
+            console.log('页面状态已重置，可以重新体验完整流程');
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 演示模式：每次进入都重新走设置流程
+            // 清除之前的设置状态，确保演示效果
+            localStorage.removeItem('biometricSetup');
+            localStorage.removeItem('biometricMethod');
+            localStorage.removeItem('biometricSetupTime');
+            
+            // 重置页面状态
+            resetPageState();
+            
+            console.log('演示模式：生物识别设置页面已重置，可以重新体验完整流程');
+        });
+    </script>
+</body>
+</html>

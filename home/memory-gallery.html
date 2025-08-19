@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>记忆画廊 - 记忆银行</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#007AFF',
+                        secondary: '#5856D6',
+                        accent: '#FF9500',
+                        success: '#34C759',
+                        warning: '#FF9500',
+                        error: '#FF3B30',
+                        gray: {
+                            50: '#F2F2F7',
+                            100: '#E5E5EA',
+                            200: '#D1D1D6',
+                            300: '#C7C7CC',
+                            400: '#8E8E93',
+                            500: '#636366',
+                            600: '#48484A',
+                            700: '#3A3A3C',
+                            800: '#2C2C2E',
+                            900: '#1C1C1E',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                    spacing: {
+                        'safe-top': 'env(safe-area-inset-top)',
+                        'safe-bottom': 'env(safe-area-inset-bottom)',
+                    },
+                    boxShadow: {
+                        'card': '0 2px 8px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 4px 16px rgba(0, 0, 0, 0.12)',
+                    },
+                    borderRadius: {
+                        'xl': '12px',
+                        '2xl': '16px',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                        'scale-in': 'scaleIn 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                    },
+                },
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer base {
+            * {
+                -webkit-tap-highlight-color: transparent;
+            }
+            
+            body {
+                font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+        }
+        
+        @layer utilities {
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            
+            .text-balance {
+                text-wrap: balance;
+            }
+        }
+        
+        .memory-card {
+            @apply bg-white rounded-xl shadow-card overflow-hidden transition-all duration-300;
+            @apply hover:shadow-card-hover hover:-translate-y-1;
+        }
+        
+        .category-tab {
+            @apply px-4 py-2 rounded-full text-sm font-medium transition-all duration-200;
+            @apply hover:bg-gray-100 active:scale-95;
+        }
+        
+        .category-tab.active {
+            @apply bg-primary text-white;
+        }
+        
+        .category-tab:not(.active) {
+            @apply bg-gray-100 text-gray-600;
+        }
+        
+        .mood-badge {
+            @apply px-2 py-1 rounded-full text-xs font-medium;
+        }
+        
+        .mood-badge.happy {
+            @apply bg-error/10 text-error;
+        }
+        
+        .mood-badge.excited {
+            @apply bg-warning/10 text-warning;
+        }
+        
+        .mood-badge.sad {
+            @apply bg-primary/10 text-primary;
+        }
+        
+        .mood-badge.calm {
+            @apply bg-success/10 text-success;
+        }
+        
+        /* 播报面板样式 */
+        .broadcast-panel {
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-white font-sans h-screen w-full max-w-[430px] mx-auto relative overflow-hidden">
+    <!-- 状态栏占位 -->
+    <div class="h-safe-top bg-white"></div>
+    
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100/50">
+        <div class="px-6 py-4">
+            <div class="flex items-center">
+                <button onclick="window.history.back()" 
+                        class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-4 
+                               hover:bg-gray-200 transition-colors duration-200">
+                    <i class="fa fa-arrow-left text-gray-600"></i>
+                </button>
+                <div class="flex-1">
+                    <h1 class="text-[24px] font-bold text-gray-900">最近记忆</h1>
+                    <p class="text-[15px] text-gray-500 mt-1">浏览所有记忆内容</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="px-6 h-full flex flex-col overflow-hidden">
+        <!-- 分类标签 -->
+        <section class="py-4 animate-slide-up">
+            <div class="flex gap-3 overflow-x-auto scrollbar-hide">
+                <button class="category-tab active" data-category="all">
+                    全部
+                </button>
+                <button class="category-tab" data-category="diary">
+                    我的日记
+                </button>
+                <button class="category-tab" data-category="memorable">
+                    念念不忘
+                </button>
+                <button class="category-tab" data-category="fragment">
+                    碎片记忆
+                </button>
+            </div>
+        </section>
+
+        <!-- 记忆内容区域 -->
+        <section class="flex-1 overflow-hidden animate-slide-up animate-delay-200">
+            <div id="memory-container" class="h-full overflow-y-auto scrollbar-hide">
+                <!-- 动态加载的记忆内容 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+        let currentCategory = 'all';
+        let allMemories = [];
+        
+        // 加载所有记忆内容
+        function loadAllMemories() {
+            const diaries = JSON.parse(localStorage.getItem('diaries') || '[]');
+            const memorable = JSON.parse(localStorage.getItem('memorable') || '[]');
+            const fragments = JSON.parse(localStorage.getItem('fragments') || '[]');
+            
+            allMemories = [];
+            
+            // 处理日记
+            diaries.forEach(diary => {
+                allMemories.push({
+                    ...diary,
+                    category: 'diary',
+                    categoryName: '我的日记',
+                    categoryIcon: 'fa-book',
+                    categoryColor: 'primary'
+                });
+            });
+            
+            // 处理念念不忘
+            memorable.forEach(item => {
+                allMemories.push({
+                    ...item,
+                    category: 'memorable',
+                    categoryName: '念念不忘',
+                    categoryIcon: 'fa-heart',
+                    categoryColor: 'secondary'
+                });
+            });
+            
+            // 处理碎片记忆
+            fragments.forEach(item => {
+                allMemories.push({
+                    ...item,
+                    category: 'fragment',
+                    categoryName: '碎片记忆',
+                    categoryIcon: 'fa-lightbulb-o',
+                    categoryColor: 'accent'
+                });
+            });
+            
+            // 按时间排序（最新的在前）
+            allMemories.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            renderMemories();
+        }
+        
+        // 渲染记忆内容
+        function renderMemories() {
+            const container = document.getElementById('memory-container');
+            const filteredMemories = currentCategory === 'all' 
+                ? allMemories 
+                : allMemories.filter(item => item.category === currentCategory);
+            
+            if (filteredMemories.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16">
+                        <i class="fa fa-book text-gray-300 text-4xl mb-4"></i>
+                        <p class="text-gray-500 text-lg mb-2">暂无记忆内容</p>
+                        <p class="text-gray-400 text-sm">去创建一些美好的记忆吧</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 创建记忆卡片列表
+            const memoriesHtml = `
+                <div class="space-y-4 pb-4">
+                    ${filteredMemories.map((memory, index) => `
+                        <div class="memory-card animate-scale-in" 
+                             style="animation-delay: ${index * 0.1}s">
+                            <div class="p-4">
+                                <!-- 记忆头部信息 -->
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-${memory.categoryColor}/10 rounded-full flex items-center justify-center">
+                                            <i class="fa ${memory.categoryIcon} text-${memory.categoryColor} text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm text-${memory.categoryColor} font-medium">${memory.categoryName}</div>
+                                            <div class="text-xs text-gray-400">${formatDate(memory.timestamp)}</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        ${memory.imageUrl ? '<i class="fa fa-photo text-gray-400 text-sm"></i>' : ''}
+                                        ${memory.videoUrl ? '<i class="fa fa-video text-gray-400 text-sm"></i>' : ''}
+                                    </div>
+                                </div>
+                                
+                                <!-- 记忆标题和内容 -->
+                                <div class="mb-3">
+                                    <h3 class="text-lg font-semibold text-gray-900 mb-2">${memory.title}</h3>
+                                    <p class="text-sm text-gray-600 line-clamp-3">${memory.content || '暂无内容描述'}</p>
+                                </div>
+                                
+                                <!-- 记忆底部信息 -->
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        ${memory.mood ? `
+                                            <span class="mood-badge ${getMoodClass(memory.mood)}">
+                                                ${getMoodIcon(memory.mood)} ${memory.mood}
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    <div class="text-xs text-gray-400">
+                                        ${formatRelativeTime(memory.timestamp)}
+                                    </div>
+                                </div>
+                                
+                                <!-- 操作按钮 -->
+                                <div class="flex items-center justify-end space-x-2 mt-3 pt-3 border-t border-gray-100">
+                                    <button onclick="viewMemoryDetail('${memory.category}', ${index})" 
+                                            class="px-3 py-1.5 bg-primary/10 text-primary text-xs rounded-lg hover:bg-primary/20 transition-colors duration-200">
+                                        <i class="fa fa-eye mr-1"></i>查看
+                                    </button>
+                                    <button onclick="editMemory('${memory.category}', ${index})" 
+                                            class="px-3 py-1.5 bg-secondary/10 text-secondary text-xs rounded-lg hover:bg-secondary/20 transition-colors duration-200">
+                                        <i class="fa fa-edit mr-1"></i>编辑
+                                    </button>
+                                    <button onclick="deleteMemory('${memory.category}', ${index})" 
+                                            class="px-3 py-1.5 bg-error/10 text-error text-xs rounded-lg hover:bg-error/20 transition-colors duration-200">
+                                        <i class="fa fa-trash mr-1"></i>删除
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            container.innerHTML = memoriesHtml;
+        }
+        
+        // 获取心情样式类
+        function getMoodClass(mood) {
+            if (mood.includes('开心') || mood.includes('高兴')) return 'happy';
+            if (mood.includes('惊喜') || mood.includes('兴奋')) return 'excited';
+            if (mood.includes('难过') || mood.includes('悲伤')) return 'sad';
+            return 'calm';
+        }
+        
+        // 获取心情图标
+        function getMoodIcon(mood) {
+            if (mood.includes('开心') || mood.includes('高兴')) return '😊';
+            if (mood.includes('惊喜') || mood.includes('兴奋')) return '🤩';
+            if (mood.includes('难过') || mood.includes('悲伤')) return '😢';
+            return '😌';
+        }
+        
+        // 格式化日期
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日`;
+        }
+        
+        // 格式化相对时间
+        function formatRelativeTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 1) return '今天';
+            if (diffDays === 2) return '昨天';
+            if (diffDays <= 7) return `${diffDays - 1}天前`;
+            if (diffDays <= 30) return `${Math.floor(diffDays / 7)}周前`;
+            if (diffDays <= 365) return `${Math.floor(diffDays / 30)}个月前`;
+            return `${Math.floor(diffDays / 365)}年前`;
+        }
+        
+        // 查看记忆详情
+        function viewMemoryDetail(category, index) {
+            const memory = allMemories.find(m => m.category === category && allMemories.indexOf(m) === index);
+            if (memory) {
+                showMemoryDetailModal(memory);
+            }
+        }
+        
+        // 编辑记忆
+        function editMemory(category, index) {
+            const memory = allMemories.find(m => m.category === category && allMemories.indexOf(m) === index);
+            if (memory) {
+                showEditMemoryModal(memory, category, index);
+            }
+        }
+        
+        // 删除记忆
+        function deleteMemory(category, index) {
+            const memory = allMemories.find(m => m.category === category && allMemories.indexOf(m) === index);
+            if (memory) {
+                showDeleteConfirmModal(memory, category, index);
+            }
+        }
+        
+        // 显示记忆详情模态框
+        function showMemoryDetailModal(memory) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-md w-full max-h-[80vh] overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold text-gray-900">记忆详情</h2>
+                            <button onclick="this.closest('.fixed').remove()" 
+                                    class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-${memory.categoryColor}/10 rounded-full flex items-center justify-center">
+                                    <i class="fa ${memory.categoryIcon} text-${memory.categoryColor} text-xl"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-${memory.categoryColor} font-medium">${memory.categoryName}</div>
+                                    <div class="text-xs text-gray-400">${formatDate(memory.timestamp)}</div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">${memory.title}</h3>
+                                <p class="text-gray-600 leading-relaxed">${memory.content || '暂无内容描述'}</p>
+                            </div>
+                            
+                            ${memory.mood ? `
+                                <div class="flex items-center space-x-2">
+                                    <span class="mood-badge ${getMoodClass(memory.mood)}">
+                                        ${getMoodIcon(memory.mood)} ${memory.mood}
+                                    </span>
+                                </div>
+                            ` : ''}
+                            
+                            ${memory.imageUrl ? `
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-700 mb-2">相关图片</h4>
+                                    <img src="${memory.imageUrl}" alt="${memory.title}" class="w-full rounded-lg">
+                                </div>
+                            ` : ''}
+                            
+                            ${memory.videoUrl ? `
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-700 mb-2">相关视频</h4>
+                                    <video src="${memory.videoUrl}" controls class="w-full rounded-lg">
+                                        您的浏览器不支持视频播放
+                                    </video>
+                                </div>
+                            ` : ''}
+                            
+                            <!-- 分享按钮 -->
+                            <div class="pt-4 border-t border-gray-100">
+                                <button onclick="shareMemory('${memory.category}', ${allMemories.indexOf(memory)})" 
+                                        class="w-full px-4 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors duration-200 flex items-center justify-center space-x-2">
+                                    <i class="fa fa-share-alt"></i>
+                                    <span>分享给微信好友</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+            document.body.appendChild(modal);
+        }
+        
+        // 显示编辑记忆模态框
+        function showEditMemoryModal(memory, category, index) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-md w-full max-h-[80vh] overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold text-gray-900">编辑记忆</h2>
+                            <button onclick="this.closest('.fixed').remove()" 
+                                    class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <form id="editMemoryForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">标题</label>
+                                <input type="text" id="editTitle" value="${memory.title}" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">内容</label>
+                                <textarea id="editContent" rows="4" 
+                                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none">${memory.content || ''}</textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">心情</label>
+                                <select id="editMood" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                                    <option value="">选择心情</option>
+                                    <option value="开心" ${memory.mood === '开心' ? 'selected' : ''}>😊 开心</option>
+                                    <option value="惊喜" ${memory.mood === '惊喜' ? 'selected' : ''}>🤩 惊喜</option>
+                                    <option value="难过" ${memory.mood === '难过' ? 'selected' : ''}>😢 难过</option>
+                                    <option value="平静" ${memory.mood === '平静' ? 'selected' : ''}>😌 平静</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex space-x-3 pt-4">
+                                <button type="button" onclick="this.closest('.fixed').remove()" 
+                                        class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                                    取消
+                                </button>
+                                <button type="submit" 
+                                        class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                                    保存
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            // 添加表单提交事件
+            const form = modal.querySelector('#editMemoryForm');
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                saveMemoryEdit(memory, category, index, modal);
+            };
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+            document.body.appendChild(modal);
+        }
+        
+        // 保存记忆编辑
+        function saveMemoryEdit(memory, category, index, modal) {
+            const title = document.getElementById('editTitle').value.trim();
+            const content = document.getElementById('editContent').value.trim();
+            const mood = document.getElementById('editMood').value;
+            
+            if (!title) {
+                alert('请输入标题');
+                return;
+            }
+            
+            // 更新记忆数据
+            memory.title = title;
+            memory.content = content;
+            memory.mood = mood;
+            
+            // 更新localStorage中的数据
+            updateLocalStorage(category, memory, index);
+            
+            // 重新加载记忆列表
+            loadAllMemories();
+            
+            // 关闭模态框
+            modal.remove();
+            
+            // 显示成功提示
+            showToast('记忆更新成功！');
+        }
+        
+        // 更新localStorage中的数据
+        function updateLocalStorage(category, updatedMemory, index) {
+            let storageKey = '';
+            let data = [];
+            
+            switch(category) {
+                case 'diary':
+                    storageKey = 'diaries';
+                    break;
+                case 'memorable':
+                    storageKey = 'memorable';
+                    break;
+                case 'fragment':
+                    storageKey = 'fragments';
+                    break;
+            }
+            
+            if (storageKey) {
+                data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                // 找到对应的记忆并更新
+                const originalMemory = data.find(item => 
+                    item.title === updatedMemory.title || 
+                    item.timestamp === updatedMemory.timestamp
+                );
+                
+                if (originalMemory) {
+                    Object.assign(originalMemory, updatedMemory);
+                    localStorage.setItem(storageKey, JSON.stringify(data));
+                }
+            }
+        }
+        
+        // 显示删除确认模态框
+        function showDeleteConfirmModal(memory, category, index) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-md w-full">
+                    <div class="p-6">
+                        <div class="text-center mb-6">
+                            <div class="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-exclamation-triangle text-error text-2xl"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2">确认删除</h2>
+                            <p class="text-gray-600">您确定要删除"${memory.title}"这条记忆吗？此操作无法撤销。</p>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" 
+                                    class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                                取消
+                            </button>
+                            <button onclick="confirmDeleteMemory('${category}', ${index}, this.closest('.fixed'))" 
+                                    class="flex-1 px-4 py-2 bg-error text-white rounded-lg hover:bg-error/90 transition-colors">
+                                删除
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+            document.body.appendChild(modal);
+        }
+        
+        // 确认删除记忆
+        function confirmDeleteMemory(category, index, modal) {
+            const memory = allMemories.find(m => m.category === category && allMemories.indexOf(m) === index);
+            if (memory) {
+                // 从localStorage中删除数据
+                deleteFromLocalStorage(category, memory);
+                
+                // 从当前列表中移除
+                allMemories.splice(allMemories.indexOf(memory), 1);
+                
+                // 重新渲染
+                renderMemories();
+                
+                // 关闭模态框
+                modal.remove();
+                
+                // 显示成功提示
+                showToast('记忆删除成功！');
+            }
+        }
+        
+        // 从localStorage中删除数据
+        function deleteFromLocalStorage(category, memory) {
+            let storageKey = '';
+            let data = [];
+            
+            switch(category) {
+                case 'diary':
+                    storageKey = 'diaries';
+                    break;
+                case 'memorable':
+                    storageKey = 'memorable';
+                    break;
+                case 'fragment':
+                    storageKey = 'fragments';
+                    break;
+            }
+            
+            if (storageKey) {
+                data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                // 找到对应的记忆并删除
+                const index = data.findIndex(item => 
+                    item.title === memory.title || 
+                    item.timestamp === memory.timestamp
+                );
+                
+                if (index !== -1) {
+                    data.splice(index, 1);
+                    localStorage.setItem(storageKey, JSON.stringify(data));
+                }
+            }
+        }
+        
+        // 显示提示信息
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg text-sm z-50';
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            // 自动隐藏
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // 分享记忆给微信好友
+        function shareMemory(category, index) {
+            const memory = allMemories.find(m => m.category === category && allMemories.indexOf(m) === index);
+            if (!memory) return;
+            
+            // 创建分享内容
+            const shareContent = createShareContent(memory);
+            
+            // 显示分享模态框
+            showShareModal(memory, shareContent);
+        }
+        
+        // 创建分享内容
+        function createShareContent(memory) {
+            const date = formatDate(memory.timestamp);
+            const moodText = memory.mood ? `心情：${memory.mood}` : '';
+            
+            let content = `【${memory.title}】\n`;
+            content += `时间：${date}\n`;
+            if (moodText) content += `${moodText}\n`;
+            content += `内容：${memory.content || '暂无内容描述'}\n`;
+            content += `来自：记忆银行`;
+            
+            return content;
+        }
+        
+        // 显示分享模态框
+        function showShareModal(memory, shareContent) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl max-w-md w-full">
+                    <div class="p-6">
+                        <div class="text-center mb-6">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-share-alt text-primary text-2xl"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2">分享记忆</h2>
+                            <p class="text-gray-600">选择分享方式</p>
+                        </div>
+                        
+                        <div class="space-y-3 mb-6">
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">分享内容预览：</h4>
+                                <p class="text-sm text-gray-600 whitespace-pre-line">${shareContent}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <button onclick="copyShareContent('${shareContent.replace(/'/g, "\\'")}')" 
+                                    class="p-4 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200 flex flex-col items-center space-y-2">
+                                <i class="fa fa-copy text-gray-600 text-xl"></i>
+                                <span class="text-sm text-gray-700">复制内容</span>
+                            </button>
+                            <button onclick="shareToWeChat('${shareContent.replace(/'/g, "\\'")}')" 
+                                    class="p-4 bg-green-500 rounded-lg hover:bg-green-600 transition-colors duration-200 flex flex-col items-center space-y-2">
+                                <i class="fa fa-wechat text-white text-xl"></i>
+                                <span class="text-sm text-white">微信分享</span>
+                            </button>
+                            <button onclick="startMemoryButlerBroadcast('${shareContent.replace(/'/g, "\\'")}')" 
+                                    class="p-4 bg-primary rounded-lg hover:bg-primary/90 transition-colors duration-200 flex flex-col items-center space-y-2">
+                                <i class="fa fa-volume-up text-white text-xl"></i>
+                                <span class="text-sm text-white">记忆播报</span>
+                            </button>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" 
+                                    class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                                关闭
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+            document.body.appendChild(modal);
+        }
+        
+        // 复制分享内容到剪贴板
+        function copyShareContent(content) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(content).then(() => {
+                    showToast('内容已复制到剪贴板！');
+                }).catch(() => {
+                    fallbackCopyTextToClipboard(content);
+                });
+            } else {
+                fallbackCopyTextToClipboard(content);
+            }
+        }
+        
+        // 备用复制方法
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('内容已复制到剪贴板！');
+                } else {
+                    showToast('复制失败，请手动复制');
+                }
+            } catch (err) {
+                showToast('复制失败，请手动复制');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+        
+        // 分享到微信
+        function shareToWeChat(content) {
+            // 在移动端，尝试调用微信分享API
+            if (typeof WeixinJSBridge !== 'undefined') {
+                WeixinJSBridge.invoke('shareTimeline', {
+                    title: '记忆分享',
+                    desc: content.substring(0, 100),
+                    link: window.location.href,
+                    imgUrl: 'https://via.placeholder.com/300x300/007AFF/FFFFFF?text=记忆银行'
+                }, function(res) {
+                    if (res.err_msg === 'share_timeline:ok') {
+                        showToast('分享成功！');
+                        // 分享成功后，启动记忆管家播报
+                        startMemoryButlerBroadcast(content);
+                    } else {
+                        showToast('分享失败，请重试');
+                    }
+                });
+            } else {
+                // 如果不在微信环境中，提示用户复制内容
+                showToast('请在微信中打开此页面进行分享，或复制内容手动分享');
+            }
+        }
+        
+        // 记忆管家播报功能
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        
+        // 启动记忆管家播报
+        function startMemoryButlerBroadcast(content) {
+            // 停止当前播报
+            if (currentUtterance) {
+                speechSynthesis.cancel();
+            }
+            
+            // 创建播报内容
+            const broadcastContent = createBroadcastContent(content);
+            
+            // 显示播报控制面板
+            showBroadcastPanel(broadcastContent);
+            
+            // 开始播报
+            startSpeech(broadcastContent);
+        }
+        
+        // 创建播报内容
+        function createBroadcastContent(content) {
+            // 将分享内容转换为适合语音播报的格式
+            let broadcastText = '亲爱的用户，您有一条新的记忆分享。';
+            broadcastText += content.replace(/【|】/g, '').replace(/\n/g, '，');
+            broadcastText += '。记忆管家播报完毕，感谢您的收听。';
+            
+            return broadcastText;
+        }
+        
+        // 显示播报控制面板
+        function showBroadcastPanel(content) {
+            // 移除已存在的播报面板
+            const existingPanel = document.querySelector('.broadcast-panel');
+            if (existingPanel) {
+                existingPanel.remove();
+            }
+            
+            const panel = document.createElement('div');
+            panel.className = 'broadcast-panel fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white border-t border-gray-200 shadow-lg z-50 animate-slide-up';
+            panel.innerHTML = `
+                <div class="p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                                <i class="fa fa-volume-up text-primary text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900">记忆管家播报中</h3>
+                                <p class="text-xs text-gray-500">正在为您播报记忆内容</p>
+                            </div>
+                        </div>
+                        <button onclick="stopBroadcast()" 
+                                class="w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors">
+                            <i class="fa fa-stop"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg p-3 mb-3">
+                        <p class="text-xs text-gray-600 leading-relaxed">${content}</p>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <button onclick="pauseBroadcast()" 
+                                    class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-lg hover:bg-gray-200 transition-colors">
+                                <i class="fa fa-pause mr-1"></i>暂停
+                            </button>
+                            <button onclick="resumeBroadcast()" 
+                                    class="px-3 py-1.5 bg-primary/10 text-primary text-xs rounded-lg hover:bg-primary/20 transition-colors">
+                                <i class="fa fa-play mr-1"></i>继续
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-400">
+                            <i class="fa fa-clock-o mr-1"></i>
+                            <span id="broadcast-progress">播报中...</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(panel);
+        }
+        
+        // 开始语音播报
+        function startSpeech(text) {
+            if (!speechSynthesis) {
+                showToast('您的浏览器不支持语音播报功能');
+                return;
+            }
+            
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            
+            // 设置语音参数
+            currentUtterance.lang = 'zh-CN';
+            currentUtterance.rate = 0.9; // 语速稍慢
+            currentUtterance.pitch = 1.0; // 音调正常
+            currentUtterance.volume = 1.0; // 音量最大
+            
+            // 播报开始事件
+            currentUtterance.onstart = () => {
+                updateBroadcastProgress('播报中...');
+            };
+            
+            // 播报结束事件
+            currentUtterance.onend = () => {
+                updateBroadcastProgress('播报完成');
+                setTimeout(() => {
+                    const panel = document.querySelector('.broadcast-panel');
+                    if (panel) {
+                        panel.remove();
+                    }
+                }, 2000);
+            };
+            
+            // 播报错误事件
+            currentUtterance.onerror = (event) => {
+                console.error('语音播报错误:', event);
+                showToast('语音播报出现错误，请重试');
+                updateBroadcastProgress('播报失败');
+            };
+            
+            // 开始播报
+            speechSynthesis.speak(currentUtterance);
+        }
+        
+        // 暂停播报
+        function pauseBroadcast() {
+            if (speechSynthesis && speechSynthesis.speaking) {
+                speechSynthesis.pause();
+                updateBroadcastProgress('已暂停');
+            }
+        }
+        
+        // 继续播报
+        function resumeBroadcast() {
+            if (speechSynthesis && speechSynthesis.paused) {
+                speechSynthesis.resume();
+                updateBroadcastProgress('播报中...');
+            }
+        }
+        
+        // 停止播报
+        function stopBroadcast() {
+            if (speechSynthesis) {
+                speechSynthesis.cancel();
+                updateBroadcastProgress('已停止');
+                
+                // 移除播报面板
+                setTimeout(() => {
+                    const panel = document.querySelector('.broadcast-panel');
+                    if (panel) {
+                        panel.remove();
+                    }
+                }, 1000);
+            }
+        }
+        
+        // 更新播报进度
+        function updateBroadcastProgress(text) {
+            const progressElement = document.getElementById('broadcast-progress');
+            if (progressElement) {
+                progressElement.textContent = text;
+            }
+        }
+        
+        // 分类标签点击事件
+        document.addEventListener('DOMContentLoaded', () => {
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 更新活跃状态
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // 更新当前分类
+                    currentCategory = tab.dataset.category;
+                    
+                    // 重新渲染记忆
+                    renderMemories();
+                });
+            });
+            
+            // 检测语音播报支持
+            checkSpeechSupport();
+            
+            // 加载记忆内容
+            loadAllMemories();
+        });
+        
+        // 检测语音播报支持
+        function checkSpeechSupport() {
+            if (!window.speechSynthesis) {
+                console.warn('当前浏览器不支持语音播报功能');
+                return;
+            }
+            
+            // 获取可用的语音
+            const voices = speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                // 尝试找到中文语音
+                const chineseVoice = voices.find(voice => 
+                    voice.lang.includes('zh') || voice.lang.includes('cmn')
+                );
+                
+                if (chineseVoice) {
+                    console.log('找到中文语音:', chineseVoice.name);
+                } else {
+                    console.log('未找到中文语音，将使用默认语音');
+                }
+            }
+        }
+    </script>
+</body>
+</html> 
